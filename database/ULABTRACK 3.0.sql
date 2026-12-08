@@ -3,7 +3,6 @@
 -- GROUP 1 | BSIT IT2R3 | MySQL 9.0
 -- Prerequisite: Run ULABTRACK DDL.sql first
 -- ==========================================
--- Hello WOrlds
 USE ulabtrack_db;
 
 -- ==========================================
@@ -63,6 +62,7 @@ ON DUPLICATE KEY UPDATE AccessName = 'Library Staff';
 SELECT * FROM ACCESS_LEVEL;
 SELECT * FROM BORROWER WHERE BorrowerID = @new_borrower_id;
 SELECT * FROM `TRANSACTION` WHERE TransactionID = @new_tx_id;
+SELECT * FROM ITEM WHERE ItemID = 4001;
 
 -- Constraint error tests (uncomment one at a time to demonstrate):
 -- Error 1062 (Duplicate UNIQUE item on same transaction):
@@ -308,3 +308,51 @@ WHERE Eligibility = 1;
 -- DELETE FROM ITEM WHERE ItemID = 4001;
 
 ROLLBACK;
+
+-- ==========================================
+-- 5. PERMANENT COMMIT WORKFLOW (Complete Borrow Checkout)
+-- Note: Re-run ULABTRACK DDL.sql afterward to restore the 10-row baseline
+-- ==========================================
+START TRANSACTION;
+
+-- Lock item row to prevent double-borrowing
+SELECT ItemID, ItemName, Status
+FROM ITEM
+WHERE ItemID = 4002
+FOR UPDATE;
+
+UPDATE ITEM
+SET Status = 'Borrowed'
+WHERE ItemID = 4002 AND Status = 'Available';
+
+SELECT ROW_COUNT() AS affected_rows;
+-- Application rule: if affected_rows = 0, run ROLLBACK and stop.
+
+INSERT INTO `TRANSACTION`
+    (BorrowerID, StaffID, BorrowDate, DurationDays, DueDate, TotalFineAmount, FinePaidStatus)
+VALUES
+    (1011, 2002, '2026-12-09', 7, DATE_ADD('2026-12-09', INTERVAL 7 DAY), 0.00, 'N/A');
+
+SET @committed_tx_id = LAST_INSERT_ID();
+
+INSERT INTO TRANSACTION_LINE_ITEM
+    (TransactionID, ItemID, ReturnDate, ReturnCondition, ItemFineAmount)
+VALUES
+    (@committed_tx_id, 4002, NULL, NULL, 0.00);
+
+COMMIT;
+
+-- Verify the permanently committed checkout
+SELECT t.TransactionID,
+       b.FullName AS Borrower,
+       st.FullName AS ProcessedBy,
+       i.ItemName,
+       i.Status,
+       t.BorrowDate,
+       t.DueDate
+FROM `TRANSACTION` t
+JOIN BORROWER b ON b.BorrowerID = t.BorrowerID
+JOIN STAFF st ON st.StaffID = t.StaffID
+JOIN TRANSACTION_LINE_ITEM li ON li.TransactionID = t.TransactionID
+JOIN ITEM i ON i.ItemID = li.ItemID
+WHERE t.TransactionID = @committed_tx_id;
