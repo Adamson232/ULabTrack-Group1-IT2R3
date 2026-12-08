@@ -296,11 +296,6 @@ WHERE LineItemID = 5001;
 DELETE FROM `TRANSACTION`
 WHERE TransactionID = 3001;
 
--- 4.5 Soft delete / deactivation (preferred over physical DELETE for active history)
-UPDATE BORROWER
-SET Eligibility = 0
-WHERE BorrowerID = 1002;
-
 SELECT BorrowerID, FullName, Eligibility
 FROM BORROWER
 WHERE Eligibility = 1;
