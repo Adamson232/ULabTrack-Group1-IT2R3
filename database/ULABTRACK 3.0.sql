@@ -38,7 +38,7 @@ SET AccessID = 2,
 -- 1.5 Borrow checkout insert with explicit NULL return fields
 UPDATE ITEM
 SET Status = 'Borrowed'
-WHERE ItemID = 4001 AND Status = 'Available'
+WHERE ItemID = 4001 AND Status = 'Available';
     
 INSERT INTO `TRANSACTION`
     (BorrowerID, StaffID, BorrowDate, DurationDays, DueDate, TotalFineAmount, FinePaidStatus)
