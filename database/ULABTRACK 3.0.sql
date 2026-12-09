@@ -1,6 +1,6 @@
 -- ==========================================
 -- ULabTrack: INSERT, SELECT, UPDATE & DELETE (DML)
--- GROUP 1 | BSIT IT2R3 | MySQL 9.0
+-- GROUP 1 | BSIT - IT2R3 | MySQL 9.0
 -- Prerequisite: Run ULABTRACK DDL.sql first
 -- ==========================================
 USE ulabtrack_db;
