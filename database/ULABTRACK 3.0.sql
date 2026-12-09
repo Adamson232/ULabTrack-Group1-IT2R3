@@ -84,7 +84,7 @@ ROLLBACK;
 -- ==========================================
 
 -- 2.1 Selected columns, aliases, ORDER BY, and LIMIT/OFFSET pagination
-SELECT ItemID AS ID, ItemName AS Equipment, Category, Status
+
 FROM ITEM
 WHERE Status = 'Available'
 ORDER BY ItemName ASC
