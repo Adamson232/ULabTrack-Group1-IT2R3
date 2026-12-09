@@ -319,7 +319,7 @@ ROLLBACK;
 -- ==========================================
 START TRANSACTION;
 
--- Lock item row to prevent double-borrowing
+-- 5.1 Lock item row to prevent double-borrowing.
 SELECT ItemID, ItemName, Status
 FROM ITEM
 WHERE ItemID = 4002
@@ -330,7 +330,8 @@ SET Status = 'Borrowed'
 WHERE ItemID = 4002 AND Status = 'Available';
 
 SELECT ROW_COUNT() AS affected_rows;
--- Application rule: if affected_rows = 0, run ROLLBACK and stop.
+
+-- 5.2 Application rule: if affected_rows = 0, run ROLLBACK and stop.
 
 INSERT INTO `TRANSACTION`
     (BorrowerID, StaffID, BorrowDate, DurationDays, DueDate, TotalFineAmount, FinePaidStatus)
@@ -346,7 +347,7 @@ VALUES
 
 COMMIT;
 
--- Verify the permanently committed checkout
+-- 5.3 Verify the permanently committed checkout
 SELECT t.TransactionID,
        b.FullName AS Borrower,
        st.FullName AS ProcessedBy,
@@ -360,3 +361,44 @@ JOIN STAFF st ON st.StaffID = t.StaffID
 JOIN TRANSACTION_LINE_ITEM li ON li.TransactionID = t.TransactionID
 JOIN ITEM i ON i.ItemID = li.ItemID
 WHERE t.TransactionID = @committed_tx_id;
+
+-- 5.4 Final Database Verification
+-- 5.4.1 Check the current status of the borrowed item.
+SELECT ItemID,
+       ItemName,
+       Status,
+       CurrentCondition
+FROM Item
+WHERE ItemID = 4002;
+
+-- 5.4.2 Check the transaction count and total fines recorded.
+SELECT COUNT(*) AS TotalTransactions,
+       COALESCE(SUM(TotalFineAmount), 0.00) AS TotalFinesRecorded
+FROM 'TRANSACTION';
+
+-- 5.4.3 Verify that the newly created transaction has exactly one line item.
+SELECT t.TransactionID,
+       COUNT(li.LineItemID) AS TotalItemsBorrowed
+FROM 'TRANSACTION' t
+LEFT JOIN TRANSACTION_LINE_ITEM li
+    ON li.TransactionID = t.TransactionID
+WHERE t.TransactionID = @committed_tx_id
+GROUP BY t.TransactionID;
+
+-- 5.4.4 Confirm that the checkout was automatically saved.
+SELECT
+    CASE
+        WHEN EXISTS (
+            SELECT 1
+            FROM 'TRANSACTION'
+            WHERE TransactionID = @committed_tx_id
+        )
+        AND EXISTS (
+            SELECT 1
+            FROM ITEM
+            WHERE ItemID = 4002
+              AND Status = 'Borrowed'
+        )
+        THEN 'CHECKOUT SUCCESSFULLY COMMITTED'
+        THEN 'CHECKOUT VERIFICATION FAILED'
+    END AS CheckoutResult;
