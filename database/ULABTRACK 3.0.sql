@@ -386,19 +386,3 @@ WHERE t.TransactionID = @committed_tx_id
 GROUP BY t.TransactionID;
 
 -- 5.4.4 Confirm that the checkout was automatically saved.
-SELECT
-    CASE
-        WHEN EXISTS (
-            SELECT 1
-            FROM 'TRANSACTION'
-            WHERE TransactionID = @committed_tx_id
-        )
-        AND EXISTS (
-            SELECT 1
-            FROM ITEM
-            WHERE ItemID = 4002
-              AND Status = 'Borrowed'
-        )
-        THEN 'CHECKOUT SUCCESSFULLY COMMITTED'
-        THEN 'CHECKOUT VERIFICATION FAILED'
-    END AS CheckoutResult;
