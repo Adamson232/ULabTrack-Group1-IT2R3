@@ -39,7 +39,7 @@ SET AccessID = 2,
 UPDATE ITEM
 SET Status = 'Borrowed'
 WHERE ItemID = 4001 AND Status = 'Available';
-    
+
 INSERT INTO `TRANSACTION`
     (BorrowerID, StaffID, BorrowDate, DurationDays, DueDate, TotalFineAmount, FinePaidStatus)
 VALUES
@@ -269,6 +269,7 @@ WHERE t.TransactionID = 3003;
 
 ROLLBACK;
 
+
 -- ==========================================
 -- 4. DELETE SCENARIOS
 -- ==========================================
@@ -312,6 +313,7 @@ WHERE Eligibility = 1;
 -- DELETE FROM ITEM WHERE ItemID = 4001;
 
 ROLLBACK;
+
 
 -- ==========================================
 -- 5. PERMANENT COMMIT WORKFLOW (Complete Borrow Checkout)
@@ -368,29 +370,29 @@ SELECT ItemID,
        ItemName,
        Status,
        CurrentCondition
-FROM Item
+FROM ITEM
 WHERE ItemID = 4002;
 
 -- 5.4.2 Check the transaction count and total fines recorded.
 SELECT COUNT(*) AS TotalTransactions,
        COALESCE(SUM(TotalFineAmount), 0.00) AS TotalFinesRecorded
-FROM 'TRANSACTION';
+FROM `TRANSACTION`;
 
 -- 5.4.3 Verify that the newly created transaction has exactly one line item.
 SELECT t.TransactionID,
        COUNT(li.LineItemID) AS TotalItemsBorrowed
-FROM 'TRANSACTION' t
+FROM `TRANSACTION` t
 LEFT JOIN TRANSACTION_LINE_ITEM li
     ON li.TransactionID = t.TransactionID
 WHERE t.TransactionID = @committed_tx_id
 GROUP BY t.TransactionID;
 
--- 5.4.4 Confirm that the checkout was automatically saved.
+-- 5.4.4 Confirm that the checkout was permanently saved.
 SELECT
     CASE
         WHEN EXISTS (
             SELECT 1
-            FROM 'TRANSACTION'
+            FROM `TRANSACTION`
             WHERE TransactionID = @committed_tx_id
         )
         AND EXISTS (
@@ -400,5 +402,5 @@ SELECT
               AND Status = 'Borrowed'
         )
         THEN 'CHECKOUT SUCCESSFULLY COMMITTED'
-        THEN 'CHECKOUT VERIFICATION FAILED'
+        ELSE 'CHECKOUT VERIFICATION FAILED'
     END AS CheckoutResult;
