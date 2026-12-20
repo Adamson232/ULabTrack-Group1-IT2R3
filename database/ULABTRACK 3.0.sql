@@ -225,13 +225,15 @@ WHERE ItemID IN (4008, 4009);
 -- 3.5 Operational Return + Late Fine Calculation with SAVEPOINT
 SAVEPOINT before_return;
 
+SET @return_date = '2026-11-11';   -- matches Figma reference date
+
 SELECT DueDate INTO @due_date
 FROM `TRANSACTION`
 WHERE TransactionID = 3006
 FOR UPDATE;
 
 UPDATE TRANSACTION_LINE_ITEM
-SET ReturnDate = '2026-10-16',
+SET ReturnDate = @return_date,
     ReturnCondition = 'Good',
     ItemFineAmount = 0.00
 WHERE LineItemID = 5006;
@@ -241,7 +243,7 @@ SET CurrentCondition = 'Good',
     Status = 'Available'
 WHERE ItemID = 4006;
 
-SET @late_fee = GREATEST(DATEDIFF('2026-10-16', @due_date), 0) * 25.00;
+SET @late_fee = GREATEST(DATEDIFF(@return_date, @due_date), 0) * 25.00;
 
 UPDATE `TRANSACTION`
 SET TotalFineAmount = @late_fee,
