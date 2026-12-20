@@ -2,8 +2,55 @@
 -- ULabTrack: INSERT, SELECT, UPDATE & DELETE (DML)
 -- GROUP 1 | BSIT - IT2R3 | MySQL 9.0
 -- Prerequisite: Run ULABTRACK DDL.sql first
+-- Run this whole file in ONE session (uses session variables)
 -- ==========================================
 USE ulabtrack_db;
+
+-- ==========================================
+-- 0. STAFF AUTHENTICATION SETUP (Passcode + Login)
+-- ==========================================
+
+-- 0.1 Add PasscodeHash column only if it does not exist yet (safe to re-run)
+SET @col_exists = (
+    SELECT COUNT(*)
+    FROM information_schema.COLUMNS
+    WHERE TABLE_SCHEMA = 'ulabtrack_db'
+      AND LOWER(TABLE_NAME) = 'staff'
+      AND COLUMN_NAME = 'PasscodeHash'
+);
+SET @ddl = IF(@col_exists = 0,
+    'ALTER TABLE STAFF ADD COLUMN PasscodeHash CHAR(64) NOT NULL DEFAULT ''''',
+    'SELECT ''PasscodeHash already exists'' AS info');
+PREPARE stmt FROM @ddl;
+EXECUTE stmt;
+DEALLOCATE PREPARE stmt;
+
+-- 0.2 Set demo passcodes (only for staff without one):
+--     Admin (AccessID 1) -> admin<StaffID>, Staff (AccessID 2) -> staff<StaffID>
+--     e.g. 2001 = admin2001, 2002 = staff2002. Stored as SHA-256 hash.
+--     (Demo only; real systems should hash with bcrypt/argon2 in the app.)
+UPDATE STAFF
+SET PasscodeHash = SHA2(CONCAT(IF(AccessID = 1, 'admin', 'staff'), StaffID), 256)
+WHERE PasscodeHash = '';
+
+-- 0.3 Initial login: Admin 2001 (matches Figma default session)
+SET @attempt_id   = 2001;
+SET @attempt_pass = 'admin2001';
+SET @verified_id  = NULL;
+
+SELECT StaffID INTO @verified_id
+FROM STAFF
+WHERE StaffID = @attempt_id
+  AND PasscodeHash = SHA2(@attempt_pass, 256);
+
+SET @current_staff_id = @verified_id;
+
+SELECT st.StaffID, st.FullName, al.AccessName AS AccessLevel,
+       IF(@current_staff_id IS NULL, 'LOGIN FAILED', 'LOGIN OK') AS LoginResult
+FROM STAFF st
+JOIN ACCESS_LEVEL al ON al.AccessID = st.AccessID
+WHERE st.StaffID = @attempt_id;
+
 
 -- ==========================================
 -- 1. INSERT SCENARIOS
@@ -36,6 +83,7 @@ SET AccessID = 2,
     JobRole = 'Lab Assistant';
 
 -- 1.5 Borrow checkout insert with explicit NULL return fields
+--     (processed by the currently logged-in staff)
 UPDATE ITEM
 SET Status = 'Borrowed'
 WHERE ItemID = 4001 AND Status = 'Available';
@@ -43,7 +91,7 @@ WHERE ItemID = 4001 AND Status = 'Available';
 INSERT INTO `TRANSACTION`
     (BorrowerID, StaffID, BorrowDate, DurationDays, DueDate, TotalFineAmount, FinePaidStatus)
 VALUES
-    (@new_borrower_id, 2002, '2026-11-28', 7, DATE_ADD('2026-11-28', INTERVAL 7 DAY), 0.00, 'N/A');
+    (@new_borrower_id, @current_staff_id, '2026-11-28', 7, DATE_ADD('2026-11-28', INTERVAL 7 DAY), 0.00, 'N/A');
 
 SET @new_tx_id = LAST_INSERT_ID();
 
@@ -191,6 +239,23 @@ SELECT BorrowerID,
 FROM BorrowerFineSummary
 ORDER BY FineRank, BorrowerID;
 
+-- 2.9 Computed overdue items (replaces a stored 'Overdue' status)
+--     Reference date matches the Figma dashboard (2026-11-11)
+SET @ref_date = '2026-11-11';
+
+SELECT i.ItemID,
+       i.ItemName,
+       i.Status,
+       t.TransactionID,
+       t.DueDate,
+       DATEDIFF(@ref_date, t.DueDate) AS DaysLate,
+       DATEDIFF(@ref_date, t.DueDate) * 25.00 AS LateFeeSoFar
+FROM ITEM i
+JOIN TRANSACTION_LINE_ITEM li ON li.ItemID = i.ItemID AND li.ReturnDate IS NULL
+JOIN `TRANSACTION` t ON t.TransactionID = li.TransactionID
+WHERE t.DueDate < @ref_date
+ORDER BY t.DueDate, i.ItemID;
+
 
 -- ==========================================
 -- 3. UPDATE SCENARIOS
@@ -223,9 +288,10 @@ END
 WHERE ItemID IN (4008, 4009);
 
 -- 3.5 Operational Return + Late Fine Calculation with SAVEPOINT
+--     Return date matches the Figma modal (11/11/2026 -> 29 days late = PHP 725.00)
 SAVEPOINT before_return;
 
-SET @return_date = '2026-11-11';   -- matches Figma reference date
+SET @return_date = '2026-11-11';
 
 SELECT DueDate INTO @due_date
 FROM `TRANSACTION`
@@ -302,10 +368,17 @@ WHERE LineItemID = 5001;
 DELETE FROM `TRANSACTION`
 WHERE TransactionID = 3001;
 
--- 4.5 Soft delete / deactivation (preferred over physical DELETE for active history)
+-- 4.5 Soft delete / deactivation (Admin only: AccessID = 1)
+--     Affects 0 rows if the logged-in staff is not an Admin
 UPDATE BORROWER
 SET Eligibility = 0
-WHERE BorrowerID = 1002;
+WHERE BorrowerID = 1002
+  AND EXISTS (
+      SELECT 1 FROM STAFF
+      WHERE StaffID = @current_staff_id AND AccessID = 1
+  );
+
+SELECT ROW_COUNT() AS suspended_rows;
 
 SELECT BorrowerID, FullName, Eligibility
 FROM BORROWER
@@ -340,7 +413,7 @@ SELECT ROW_COUNT() AS affected_rows;
 INSERT INTO `TRANSACTION`
     (BorrowerID, StaffID, BorrowDate, DurationDays, DueDate, TotalFineAmount, FinePaidStatus)
 VALUES
-    (1011, 2002, '2026-12-09', 7, DATE_ADD('2026-12-09', INTERVAL 7 DAY), 0.00, 'N/A');
+    (1011, @current_staff_id, '2026-12-09', 7, DATE_ADD('2026-12-09', INTERVAL 7 DAY), 0.00, 'N/A');
 
 SET @committed_tx_id = LAST_INSERT_ID();
 
@@ -406,3 +479,57 @@ SELECT
         THEN 'CHECKOUT SUCCESSFULLY COMMITTED'
         ELSE 'CHECKOUT VERIFICATION FAILED'
     END AS CheckoutResult;
+
+
+-- ==========================================
+-- 6. SWITCH STAFF WITH PASSCODE (Re-authentication demo)
+-- ==========================================
+
+-- 6.1 Failed switch: correct Staff ID, WRONG passcode -> session stays on current staff
+SET @attempt_id   = 2002;
+SET @attempt_pass = 'wrongpass';
+SET @verified_id  = NULL;
+
+SELECT StaffID INTO @verified_id
+FROM STAFF
+WHERE StaffID = @attempt_id
+  AND PasscodeHash = SHA2(@attempt_pass, 256);
+
+SET @current_staff_id = COALESCE(@verified_id, @current_staff_id);
+
+SELECT @attempt_id AS AttemptedStaffID,
+       IF(@verified_id IS NULL, 'SWITCH REJECTED: Invalid Staff ID or passcode', 'SWITCH OK') AS SwitchResult,
+       @current_staff_id AS ActiveStaffID;
+
+-- 6.2 Successful switch: Staff 2002 with the CORRECT passcode
+SET @attempt_id   = 2002;
+SET @attempt_pass = 'staff2002';
+SET @verified_id  = NULL;
+
+SELECT StaffID INTO @verified_id
+FROM STAFF
+WHERE StaffID = @attempt_id
+  AND PasscodeHash = SHA2(@attempt_pass, 256);
+
+SET @current_staff_id = COALESCE(@verified_id, @current_staff_id);
+
+SELECT st.StaffID, st.FullName, al.AccessName AS AccessLevel,
+       IF(@verified_id IS NULL, 'SWITCH REJECTED', 'SWITCH OK') AS SwitchResult
+FROM STAFF st
+JOIN ACCESS_LEVEL al ON al.AccessID = st.AccessID
+WHERE st.StaffID = @current_staff_id;
+
+-- 6.3 Access level enforcement: Staff (Level 2) cannot suspend a borrower
+START TRANSACTION;
+
+UPDATE BORROWER
+SET Eligibility = 0
+WHERE BorrowerID = 1002
+  AND EXISTS (
+      SELECT 1 FROM STAFF
+      WHERE StaffID = @current_staff_id AND AccessID = 1
+  );
+
+SELECT ROW_COUNT() AS suspended_rows;   -- 0 = blocked because Staff is not Admin
+
+ROLLBACK;
