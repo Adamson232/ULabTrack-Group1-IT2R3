@@ -1,1 +1,1750 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ULabTrack — School Inventory Management System (ulabtrack_db v1.0)</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              900: '#131147',
+              800: '#1E1B6E',
+              700: '#272485',
+              600: '#3531A0',
+            },
+            slatecard: '#222441',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #F8FAFC;
+      color: #0F172A;
+    }
+    /* Custom subtle scrollbars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-[#F8FAFC] text-slate-900 antialiased">
 
+  <!-- ==================== TOAST CONTAINER ==================== -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- ==================== 01 LOGIN VIEW ==================== -->
+  <section id="view-login" class="min-h-screen flex items-center justify-center p-4 sm:p-6 lg:p-8 bg-slate-100">
+    <div class="w-full max-w-5xl bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+      
+      <!-- Left Branding Panel -->
+      <div class="lg:col-span-6 bg-gradient-to-br from-[#1E1B6E] via-[#19165C] to-[#131147] text-white p-8 sm:p-10 flex flex-col justify-between">
+        <div>
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-semibold tracking-wider uppercase text-indigo-100 mb-8">
+            <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+            USTP &bull; IT2R3 DATABASE SYSTEMS
+          </div>
+
+          <div class="flex items-center gap-3.5 mb-5">
+            <div class="w-12 h-12 rounded-xl bg-amber-400 text-[#131147] font-extrabold text-2xl flex items-center justify-center shadow-md">
+              U
+            </div>
+            <div>
+              <h1 class="text-3xl font-extrabold tracking-tight leading-none">ULabTrack</h1>
+              <p class="text-xs font-medium text-cyan-300 mt-1">School Inventory Management System</p>
+            </div>
+          </div>
+
+          <p class="text-sm text-indigo-100/90 leading-relaxed max-w-md">
+            Centralized tracking for laboratory devices, AV equipment, and library resources. Enforces borrower eligibility, 3/5-item limits, 7-day borrowing cycles, and automated PHP fine calculations.
+          </p>
+        </div>
+
+        <div class="mt-10">
+          <div class="grid grid-cols-3 gap-3 mb-6">
+            <div class="rounded-xl bg-white/10 border border-white/10 p-3.5 text-center backdrop-blur-sm">
+              <div class="text-lg font-bold text-amber-300">7 Days</div>
+              <div class="text-[11px] text-indigo-200 mt-0.5">Standard Loan</div>
+            </div>
+            <div class="rounded-xl bg-white/10 border border-white/10 p-3.5 text-center backdrop-blur-sm">
+              <div class="text-lg font-bold text-cyan-300">&#8369;25/day</div>
+              <div class="text-[11px] text-indigo-200 mt-0.5">Overdue Penalty</div>
+            </div>
+            <div class="rounded-xl bg-white/10 border border-white/10 p-3.5 text-center backdrop-blur-sm">
+              <div class="text-lg font-bold text-white">3 / 5</div>
+              <div class="text-[11px] text-indigo-200 mt-0.5">Student / Faculty</div>
+            </div>
+          </div>
+
+          <div class="pt-4 border-t border-white/10 text-xs text-indigo-200/80 flex flex-wrap items-center justify-between gap-2">
+            <span>Group 1: Roa, Camaro, Batistis, Mermida</span>
+            <span class="font-mono text-indigo-100">Schema: ulabtrack_db</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Sign-In Panel -->
+      <div class="lg:col-span-6 p-8 sm:p-10 flex flex-col justify-center bg-white">
+        <div class="max-w-md w-full mx-auto">
+          <h2 class="text-2xl font-bold text-slate-900">Staff Portal Sign In</h2>
+          <p class="text-sm text-slate-500 mt-1 mb-6">Sign in with your assigned Staff ID or choose a demo role below.</p>
+
+          <form id="login-form" class="space-y-4">
+            <div>
+              <label for="login-staff-id" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Staff ID</label>
+              <input id="login-staff-id" type="number" value="2001" placeholder="e.g., 2001 - 2010" required
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 text-slate-900 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#1E1B6E] focus:bg-white transition" />
+            </div>
+
+            <div>
+              <label for="login-passcode" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Access Passcode</label>
+              <input id="login-passcode" type="password" value="ulabtrack2026" required
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-[#1E1B6E] focus:bg-white transition" />
+            </div>
+
+            <div id="login-error" class="hidden text-xs font-medium text-rose-600 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2"></div>
+
+            <button type="submit"
+              class="w-full py-3 px-4 rounded-xl bg-[#1E1B6E] hover:bg-[#131147] text-white font-semibold text-sm shadow-sm transition flex items-center justify-center gap-2 cursor-pointer">
+              <span>Enter ULabTrack System</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" /></svg>
+            </button>
+          </form>
+
+          <!-- One-Click Role Switcher -->
+          <div class="mt-8 pt-6 border-t border-slate-200">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-3">One-Click Prototype Role Switcher</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <button type="button" onclick="quickLogin(2001)"
+                class="text-left p-3.5 rounded-xl border border-slate-200 hover:border-[#1E1B6E] hover:bg-indigo-50/40 transition group cursor-pointer">
+                <div class="flex items-center justify-between gap-2 mb-1.5">
+                  <span class="text-xs font-bold text-slate-700 font-mono">ID: 2001</span>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-100 text-amber-800">Admin (Level 1)</span>
+                </div>
+                <div class="text-sm font-bold text-slate-900 group-hover:text-[#1E1B6E]">Alexander T. Galarita</div>
+                <div class="text-xs text-slate-500">Chief Librarian</div>
+              </button>
+
+              <button type="button" onclick="quickLogin(2002)"
+                class="text-left p-3.5 rounded-xl border border-slate-200 hover:border-[#1E1B6E] hover:bg-indigo-50/40 transition group cursor-pointer">
+                <div class="flex items-center justify-between gap-2 mb-1.5">
+                  <span class="text-xs font-bold text-slate-700 font-mono">ID: 2002</span>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-700">Staff (Level 2)</span>
+                </div>
+                <div class="text-sm font-bold text-slate-900 group-hover:text-[#1E1B6E]">Benjie O. Ramos</div>
+                <div class="text-xs text-slate-500">Assistant Librarian</div>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== MAIN APP SHELL (POST-LOGIN) ==================== -->
+  <div id="app-shell" class="hidden min-h-screen flex bg-[#F8FAFC]">
+    
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebar-backdrop" onclick="toggleMobileSidebar(false)" class="fixed inset-0 bg-slate-900/40 z-30 hidden lg:hidden backdrop-blur-xs"></div>
+
+    <!-- Fixed 250px Left Sidebar -->
+    <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 w-[250px] bg-white border-r border-slate-200 flex flex-col justify-between transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-in-out">
+      <div>
+        <!-- Brand Header -->
+        <div class="h-16 px-5 flex items-center justify-between border-b border-slate-100">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl bg-[#1E1B6E] text-white font-extrabold text-lg flex items-center justify-center shadow-xs">U</div>
+            <div>
+              <div class="font-bold text-slate-900 text-sm leading-tight">ULabTrack</div>
+              <div class="text-[11px] font-mono text-slate-400">ulabtrack_db v1.0</div>
+            </div>
+          </div>
+          <button type="button" onclick="toggleMobileSidebar(false)" class="lg:hidden p-1.5 rounded-lg text-slate-400 hover:bg-slate-100">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+          </button>
+        </div>
+
+        <!-- Navigation Links -->
+        <nav class="p-3 space-y-1">
+          <button type="button" data-nav="dashboard" onclick="navigateTo('dashboard')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition cursor-pointer">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z" /></svg>
+            <span>Dashboard</span>
+          </button>
+
+          <button type="button" data-nav="scanner" onclick="navigateTo('scanner')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition cursor-pointer">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" /></svg>
+            <span>ID Scanner &amp; Borrowers</span>
+          </button>
+
+          <button type="button" data-nav="inventory" onclick="navigateTo('inventory')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition cursor-pointer">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 7.5l-9-5.25L3 7.5m18 0l-9 5.25m9-5.25v9l-9 5.25M3 7.5l9 5.25M3 7.5v9l9 5.25m0-9v9" /></svg>
+            <span>Inventory &amp; Condition</span>
+          </button>
+
+          <button type="button" data-nav="checkout" onclick="navigateTo('checkout')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition cursor-pointer">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v6m3-3H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+            <span>New Borrow Checkout</span>
+          </button>
+
+          <button type="button" data-nav="returns" onclick="navigateTo('returns')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition cursor-pointer">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+            <span>Returns &amp; Fine Logs</span>
+          </button>
+
+          <button type="button" data-nav="staff" onclick="navigateTo('staff')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition cursor-pointer">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" /></svg>
+            <span>Staff &amp; Access Levels</span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- Sidebar Footer: Current Staff + Reset SQL Baseline -->
+      <div class="p-3 border-t border-slate-100 space-y-2.5">
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <span id="sidebar-staff-id" class="text-[11px] font-mono text-slate-500">StaffID: 2001</span>
+            <span id="sidebar-staff-role" class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-indigo-100 text-indigo-700">Admin</span>
+          </div>
+          <div id="sidebar-staff-name" class="text-xs font-bold text-slate-900 truncate">Alexander T. Galarita</div>
+          <div id="sidebar-staff-job" class="text-[11px] text-slate-500 truncate">Chief Librarian</div>
+          <button type="button" onclick="logout()"
+            class="mt-2.5 w-full py-1.5 px-2.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-xs font-semibold text-slate-700 transition cursor-pointer">
+            Switch Staff / Logout
+          </button>
+        </div>
+
+        <button type="button" onclick="openResetModal()"
+          class="w-full py-2 px-3 rounded-xl border border-rose-200 bg-rose-50/70 hover:bg-rose-100 text-rose-700 text-xs font-semibold transition flex items-center justify-center gap-1.5 cursor-pointer">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" /></svg>
+          <span>Reset SQL Baseline</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="flex-1 lg:pl-[250px] flex flex-col min-w-0">
+      
+      <!-- Top Header Bar -->
+      <header class="sticky top-0 z-20 bg-white/90 backdrop-blur-md border-b border-slate-200 px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <button type="button" onclick="toggleMobileSidebar(true)" class="lg:hidden p-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" /></svg>
+          </button>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <h1 id="page-title" class="text-lg sm:text-xl font-bold text-slate-900 truncate">Dashboard Overview</h1>
+              <span id="page-badge" class="px-2 py-0.5 rounded-md bg-slate-100 border border-slate-200 text-[10px] font-bold uppercase tracking-wider text-slate-500">OVERVIEW</span>
+            </div>
+            <p id="page-subtitle" class="text-xs text-slate-500 truncate mt-0.5">Real-time laboratory &amp; library circulation summary (Reference Date: 2026-11-11)</p>
+          </div>
+        </div>
+
+        <!-- Top-Right Quick Actions -->
+        <div class="flex items-center gap-2 shrink-0">
+          <button type="button" onclick="navigateTo('scanner')"
+            class="px-3 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer">
+            <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" /></svg>
+            <span class="hidden sm:inline">Scan Borrower ID</span>
+            <span class="sm:hidden">Scan ID</span>
+          </button>
+          <button type="button" onclick="navigateTo('checkout')"
+            class="px-3.5 py-2 rounded-xl bg-[#1E1B6E] hover:bg-[#131147] text-white text-xs font-semibold shadow-xs transition flex items-center gap-1.5 cursor-pointer">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" /></svg>
+            <span>New Borrow</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Dynamic Page Content Container -->
+      <main id="main-content" class="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1440px] w-full mx-auto">
+        <!-- Rendered dynamically by JS -->
+      </main>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: INVENTORY AUDIT ==================== -->
+  <div id="modal-inventory" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-md w-full overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-start justify-between gap-4">
+        <div>
+          <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Inventory Audit</div>
+          <h3 id="inv-modal-title" class="text-base font-bold text-slate-900 mt-0.5">Item #4001</h3>
+        </div>
+        <button type="button" onclick="closeModal('modal-inventory')" class="p-1 rounded-lg text-slate-400 hover:bg-slate-100 cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+        </button>
+      </div>
+      <form id="inv-audit-form" class="p-6 space-y-4">
+        <input type="hidden" id="inv-modal-itemid" />
+        <div>
+          <label for="inv-modal-condition" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Current Condition (CurrentCondition)</label>
+          <select id="inv-modal-condition" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#1E1B6E]">
+            <option value="Good">Good</option>
+            <option value="Damaged">Damaged</option>
+          </select>
+        </div>
+        <div>
+          <label for="inv-modal-status" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Availability Status (Status)</label>
+          <select id="inv-modal-status" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#1E1B6E]">
+            <option value="Available">Available</option>
+            <option value="Borrowed">Borrowed</option>
+            <option value="Overdue">Overdue</option>
+            <option value="Damaged">Damaged</option>
+          </select>
+        </div>
+        <div class="pt-2 flex items-center justify-end gap-2.5">
+          <button type="button" onclick="closeModal('modal-inventory')" class="px-4 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-sm font-semibold text-slate-700 cursor-pointer">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-[#1E1B6E] hover:bg-[#131147] text-white text-sm font-semibold shadow-xs cursor-pointer">Update Record</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: RETURN & FINE CALCULATOR ==================== -->
+  <div id="modal-return" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-lg w-full overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-start justify-between gap-4">
+        <div>
+          <div class="text-[11px] font-bold uppercase tracking-wider text-indigo-600">Return &amp; Fine Calculator</div>
+          <h3 class="text-lg font-bold text-slate-900 mt-0.5">Process Item Return</h3>
+        </div>
+        <button type="button" onclick="closeModal('modal-return')" class="p-1 rounded-lg text-slate-400 hover:bg-slate-100 cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+        </button>
+      </div>
+      <form id="return-calc-form" class="p-6 space-y-4">
+        <input type="hidden" id="ret-line-id" />
+        <input type="hidden" id="ret-tx-id" />
+
+        <!-- Summary Box -->
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-1.5">
+          <div class="flex justify-between gap-4"><span class="text-slate-500">Transaction / Line:</span><span id="ret-summary-ids" class="font-bold text-slate-900 font-mono"></span></div>
+          <div class="flex justify-between gap-4"><span class="text-slate-500">Borrower:</span><span id="ret-summary-borrower" class="font-semibold text-slate-900"></span></div>
+          <div class="flex justify-between gap-4"><span class="text-slate-500">Item:</span><span id="ret-summary-item" class="font-semibold text-slate-900 text-right"></span></div>
+          <div class="flex justify-between gap-4"><span class="text-slate-500">Borrow Date / Due Date:</span><span id="ret-summary-dates" class="font-mono font-semibold text-slate-800"></span></div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="ret-date" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Return Date</label>
+            <input id="ret-date" type="date" required oninput="recalculateReturnFine()"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#1E1B6E]" />
+          </div>
+          <div>
+            <label for="ret-condition" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Return Condition</label>
+            <select id="ret-condition" onchange="onReturnConditionChange()"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#1E1B6E]">
+              <option value="Good">Good (No Damage)</option>
+              <option value="Damaged">Damaged</option>
+              <option value="Lost">Lost</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label for="ret-damage-fine" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Item Damage / Replacement Fine (ItemFineAmount in PHP)</label>
+          <input id="ret-damage-fine" type="number" min="0" step="0.01" value="0" oninput="recalculateReturnFine()"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#1E1B6E]" />
+        </div>
+
+        <!-- SQL Trigger Validation Error -->
+        <div id="ret-trigger-error" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold flex items-start gap-2">
+          <svg class="w-4 h-4 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" /></svg>
+          <span>trg_line_return_date_upd: ReturnDate cannot be earlier than BorrowDate</span>
+        </div>
+
+        <!-- Live Calculation Breakdown -->
+        <div class="p-4 rounded-xl bg-indigo-50/60 border border-indigo-100 space-y-2 text-xs">
+          <div class="flex justify-between text-slate-600">
+            <span id="ret-overdue-label">Overdue Days (0d &times; &#8369;25.00):</span>
+            <span id="ret-overdue-fee" class="font-mono font-semibold text-slate-900">&#8369;0.00</span>
+          </div>
+          <div class="flex justify-between text-slate-600">
+            <span>Damage / Replacement Fee (ItemFineAmount):</span>
+            <span id="ret-damage-display" class="font-mono font-semibold text-slate-900">&#8369;0.00</span>
+          </div>
+          <div class="pt-2 border-t border-indigo-200/70 flex justify-between items-center text-sm font-bold text-[#1E1B6E]">
+            <span>New TotalFineAmount:</span>
+            <span id="ret-total-display" class="font-mono">&#8369;0.00 (N/A)</span>
+          </div>
+        </div>
+
+        <div class="pt-2 flex items-center justify-end gap-2.5">
+          <button type="button" onclick="closeModal('modal-return')" class="px-4 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-sm font-semibold text-slate-700 cursor-pointer">Cancel</button>
+          <button id="ret-save-btn" type="submit" class="px-4 py-2 rounded-xl bg-[#1E1B6E] hover:bg-[#131147] disabled:opacity-40 disabled:cursor-not-allowed text-white text-sm font-semibold shadow-xs cursor-pointer">Save Return &amp; Sync Fine</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: RESET SQL BASELINE ==================== -->
+  <div id="modal-reset" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-md w-full p-6">
+      <h3 class="text-base font-bold text-slate-900">Reset ulabtrack_db Baseline?</h3>
+      <p class="text-sm text-slate-500 mt-1.5">This restores all 10 items, 20 borrowers, 10 staff accounts, and 10 baseline transactions (#3001–#3010) back to the original SQL seed state.</p>
+      <div class="mt-5 flex items-center justify-end gap-2.5">
+        <button type="button" onclick="closeModal('modal-reset')" class="px-4 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-sm font-semibold text-slate-700 cursor-pointer">Cancel</button>
+        <button type="button" onclick="confirmResetBaseline()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold shadow-xs cursor-pointer">Reset Baseline</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== APPLICATION SCRIPT ==================== -->
+  <script>
+    // ==========================================================
+    // 1. CONSTANTS & EXACT SEED DATA (ulabtrack_db v1.0)
+    // ==========================================================
+    const STORAGE_KEY = 'ulabtrack_db_state_v1';
+    const REFERENCE_DATE = '2026-11-11';
+    const LATE_FEE_PER_DAY = 25.00;
+
+    function getSeedData() {
+      return {
+        accessLevels: [
+          { AccessID: 1, AccessName: 'Admin' },
+          { AccessID: 2, AccessName: 'Staff' },
+        ],
+        staff: [
+          { StaffID: 2001, AccessID: 1, FullName: 'Alexander T. Galarita', JobRole: 'Chief Librarian' },
+          { StaffID: 2002, AccessID: 2, FullName: 'Benjie O. Ramos', JobRole: 'Assistant Librarian' },
+          { StaffID: 2003, AccessID: 2, FullName: 'Clarissa J. Mabini', JobRole: 'Junior Librarian' },
+          { StaffID: 2004, AccessID: 2, FullName: 'Danilo S. Tan', JobRole: 'Library Clerk' },
+          { StaffID: 2005, AccessID: 2, FullName: 'Elsa M. Cruz', JobRole: 'Archives Specialist' },
+          { StaffID: 2006, AccessID: 1, FullName: 'Fernando P. Diaz', JobRole: 'IT Administrator' },
+          { StaffID: 2007, AccessID: 2, FullName: 'Grace L. Santos', JobRole: 'Technical Assistant' },
+          { StaffID: 2008, AccessID: 2, FullName: 'Harvey B. Luna', JobRole: 'Desk Clerk' },
+          { StaffID: 2009, AccessID: 2, FullName: 'Imelda R. Castro', JobRole: 'Library Aide' },
+          { StaffID: 2010, AccessID: 2, FullName: 'Jennifer A. Lim', JobRole: 'Cataloger' },
+        ],
+        borrowers: [
+          { BorrowerID: 1001, FullName: 'Arvin H. dela Cruz', Eligibility: 1, ContactNumber: '09171234567', Department: 'College of Information Technology and Computing (CITC)', Subtype: 'Student', Course: 'BS in Information Technology (BSIT)', YearLevel: '3rd Year', Section: 'IT-3A' },
+          { BorrowerID: 1002, FullName: 'Daniel C. Guzman', Eligibility: 1, ContactNumber: '09182345678', Department: 'College of Engineering and Architecture (CEA)', Subtype: 'Student', Course: 'BS in Civil Engineering (BSCE)', YearLevel: '4th Year', Section: 'CE-4A' },
+          { BorrowerID: 1003, FullName: 'Jerome B. Gregorio', Eligibility: 0, ContactNumber: '09273456789', Department: 'College of Information Technology and Computing (CITC)', Subtype: 'Student', Course: 'BS in Computer Science (BSCS)', YearLevel: '2nd Year', Section: 'CS-2B' },
+          { BorrowerID: 1004, FullName: 'Althea D. Ramos', Eligibility: 1, ContactNumber: '09054567890', Department: 'College of Science and Technology Education (CSTE)', Subtype: 'Student', Course: 'Bachelor of Secondary Education (BSED)', YearLevel: '1st Year', Section: 'SE-1C' },
+          { BorrowerID: 1005, FullName: 'Sofia C. Reyes', Eligibility: 1, ContactNumber: '09195678901', Department: 'Electro-Mechanical Technology Department (COT)', Subtype: 'Student', Course: 'BS in Electro-Mechanical Technology (BSEMT)', YearLevel: '2nd Year', Section: 'EM-2A' },
+          { BorrowerID: 1006, FullName: 'Juan Carlos M. Santos', Eligibility: 1, ContactNumber: '09166789012', Department: 'College of Medicine (COM)', Subtype: 'Student', Course: 'Doctor of Medicine (MD)', YearLevel: '1st Year', Section: 'MD-1A' },
+          { BorrowerID: 1007, FullName: 'Dalisay J. Mendoza', Eligibility: 1, ContactNumber: '09227890123', Department: 'College of Nursing', Subtype: 'Student', Course: 'BS in Nursing (BSN)', YearLevel: '3rd Year', Section: 'NU-3B' },
+          { BorrowerID: 1008, FullName: 'Mayumi A. Bautista', Eligibility: 0, ContactNumber: '09358901234', Department: 'College of Engineering and Architecture (CEA)', Subtype: 'Student', Course: 'BS in Architecture (BSArch)', YearLevel: '2nd Year', Section: 'AR-2B' },
+          { BorrowerID: 1009, FullName: 'Rizalino C. Ocampo', Eligibility: 1, ContactNumber: '09159012345', Department: 'College of Science and Technology Education (CSTE)', Subtype: 'Student', Course: 'Bachelor of Elementary Education (BEED)', YearLevel: '1st Year', Section: 'EE-1A' },
+          { BorrowerID: 1010, FullName: 'Amihan G. Villanueva', Eligibility: 1, ContactNumber: '09980123456', Department: 'Department of Applied Mathematics (CSM)', Subtype: 'Student', Course: 'BS in Applied Mathematics (BSAM)', YearLevel: '4th Year', Section: 'AM-4A' },
+          { BorrowerID: 1011, FullName: 'Ricardo M. Alvarez', Eligibility: 1, ContactNumber: '09171110011', Department: 'College of Information Technology and Computing (CITC)', Subtype: 'Teacher', EmploymentStatus: 'Full-Time' },
+          { BorrowerID: 1012, FullName: 'Teresita P. Navarro', Eligibility: 1, ContactNumber: '09181110012', Department: 'College of Engineering and Architecture (CEA)', Subtype: 'Teacher', EmploymentStatus: 'Part-Time' },
+          { BorrowerID: 1013, FullName: 'Gregorio L. Fernandez', Eligibility: 1, ContactNumber: '09271110013', Department: 'College of Science and Technology Education (CSTE)', Subtype: 'Teacher', EmploymentStatus: 'Full-Time' },
+          { BorrowerID: 1014, FullName: 'Marites S. Aquino', Eligibility: 1, ContactNumber: '09051110014', Department: 'College of Nursing', Subtype: 'Teacher', EmploymentStatus: 'Tenured' },
+          { BorrowerID: 1015, FullName: 'Leonardo D. Pascual', Eligibility: 1, ContactNumber: '09191110015', Department: 'Electro-Mechanical Technology Department (COT)', Subtype: 'Teacher', EmploymentStatus: 'Full-Time' },
+          { BorrowerID: 1016, FullName: 'Corazon B. Villareal', Eligibility: 1, ContactNumber: '09161110016', Department: 'College of Medicine (COM)', Subtype: 'Teacher', EmploymentStatus: 'Contractual' },
+          { BorrowerID: 1017, FullName: 'Benedicto R. Soriano', Eligibility: 1, ContactNumber: '09221110017', Department: 'Department of Applied Mathematics (CSM)', Subtype: 'Teacher', EmploymentStatus: 'Part-Time' },
+          { BorrowerID: 1018, FullName: 'Luzviminda T. Castillo', Eligibility: 1, ContactNumber: '09351110018', Department: 'College of Science and Technology Education (CSTE)', Subtype: 'Teacher', EmploymentStatus: 'Full-Time' },
+          { BorrowerID: 1019, FullName: 'Emmanuel J. Domingo', Eligibility: 1, ContactNumber: '09151110019', Department: 'College of Engineering and Architecture (CEA)', Subtype: 'Teacher', EmploymentStatus: 'Part-Time' },
+          { BorrowerID: 1020, FullName: 'Josefina A. Magsaysay', Eligibility: 1, ContactNumber: '09981110020', Department: 'College of Information Technology and Computing (CITC)', Subtype: 'Teacher', EmploymentStatus: 'Full-Time' },
+        ],
+        items: [
+          { ItemID: 4001, ItemName: 'Introduction to Java Programming', Category: 'Books', CurrentCondition: 'Good', Status: 'Available' },
+          { ItemID: 4002, ItemName: 'Structural Analysis, 10th Edition', Category: 'Books', CurrentCondition: 'Good', Status: 'Available' },
+          { ItemID: 4003, ItemName: 'Epson EB-X06 LCD Projector', Category: 'AV Equipment', CurrentCondition: 'Good', Status: 'Available' },
+          { ItemID: 4004, ItemName: 'College Algebra & Trigonometry', Category: 'Books', CurrentCondition: 'Good', Status: 'Available' },
+          { ItemID: 4005, ItemName: 'Acer Aspire 3 Laptop (Unit 04)', Category: 'Devices', CurrentCondition: 'Damaged', Status: 'Damaged' },
+          { ItemID: 4006, ItemName: 'Clinical Medicine & Pharmacology', Category: 'Books', CurrentCondition: 'Good', Status: 'Overdue' },
+          { ItemID: 4007, ItemName: 'Fundamentals of Nursing, 9th Edition', Category: 'Books', CurrentCondition: 'Good', Status: 'Available' },
+          { ItemID: 4008, ItemName: 'Advanced Engineering Mathematics', Category: 'Books', CurrentCondition: 'Good', Status: 'Overdue' },
+          { ItemID: 4009, ItemName: 'Calculus: Early Transcendentals', Category: 'Books', CurrentCondition: 'Good', Status: 'Overdue' },
+          { ItemID: 4010, ItemName: 'Dell Inspiron 15 Laptop (Unit 09)', Category: 'Devices', CurrentCondition: 'Good', Status: 'Overdue' },
+        ],
+        transactions: [
+          { TransactionID: 3001, BorrowerID: 1001, StaffID: 2002, BorrowDate: '2026-10-01', DurationDays: 7, DueDate: '2026-10-08', TotalFineAmount: 0.00, FinePaidStatus: 'N/A' },
+          { TransactionID: 3002, BorrowerID: 1002, StaffID: 2003, BorrowDate: '2026-10-02', DurationDays: 7, DueDate: '2026-10-09', TotalFineAmount: 0.00, FinePaidStatus: 'N/A' },
+          { TransactionID: 3003, BorrowerID: 1003, StaffID: 2004, BorrowDate: '2026-10-03', DurationDays: 7, DueDate: '2026-10-10', TotalFineAmount: 50.00, FinePaidStatus: 'Unpaid' },
+          { TransactionID: 3004, BorrowerID: 1004, StaffID: 2005, BorrowDate: '2026-10-05', DurationDays: 7, DueDate: '2026-10-12', TotalFineAmount: 0.00, FinePaidStatus: 'N/A' },
+          { TransactionID: 3005, BorrowerID: 1005, StaffID: 2001, BorrowDate: '2026-10-05', DurationDays: 7, DueDate: '2026-10-12', TotalFineAmount: 525.00, FinePaidStatus: 'Unpaid' },
+          { TransactionID: 3006, BorrowerID: 1006, StaffID: 2007, BorrowDate: '2026-10-06', DurationDays: 7, DueDate: '2026-10-13', TotalFineAmount: 0.00, FinePaidStatus: 'N/A' },
+          { TransactionID: 3007, BorrowerID: 1007, StaffID: 2008, BorrowDate: '2026-10-08', DurationDays: 7, DueDate: '2026-10-15', TotalFineAmount: 75.00, FinePaidStatus: 'Unpaid' },
+          { TransactionID: 3008, BorrowerID: 1008, StaffID: 2009, BorrowDate: '2026-10-10', DurationDays: 7, DueDate: '2026-10-17', TotalFineAmount: 0.00, FinePaidStatus: 'N/A' },
+          { TransactionID: 3009, BorrowerID: 1009, StaffID: 2010, BorrowDate: '2026-10-11', DurationDays: 7, DueDate: '2026-10-18', TotalFineAmount: 0.00, FinePaidStatus: 'N/A' },
+          { TransactionID: 3010, BorrowerID: 1010, StaffID: 2003, BorrowDate: '2026-10-12', DurationDays: 7, DueDate: '2026-10-19', TotalFineAmount: 0.00, FinePaidStatus: 'N/A' },
+        ],
+        lineItems: [
+          { LineItemID: 5001, TransactionID: 3001, ItemID: 4001, ReturnDate: '2026-10-08', ReturnCondition: 'Good', ItemFineAmount: 0.00 },
+          { LineItemID: 5002, TransactionID: 3002, ItemID: 4002, ReturnDate: '2026-10-09', ReturnCondition: 'Good', ItemFineAmount: 0.00 },
+          { LineItemID: 5003, TransactionID: 3003, ItemID: 4003, ReturnDate: '2026-10-12', ReturnCondition: 'Good', ItemFineAmount: 0.00 },
+          { LineItemID: 5004, TransactionID: 3004, ItemID: 4004, ReturnDate: '2026-10-12', ReturnCondition: 'Good', ItemFineAmount: 0.00 },
+          { LineItemID: 5005, TransactionID: 3005, ItemID: 4005, ReturnDate: '2026-10-13', ReturnCondition: 'Damaged', ItemFineAmount: 500.00 },
+          { LineItemID: 5006, TransactionID: 3006, ItemID: 4006, ReturnDate: null, ReturnCondition: null, ItemFineAmount: 0.00 },
+          { LineItemID: 5007, TransactionID: 3007, ItemID: 4007, ReturnDate: '2026-10-18', ReturnCondition: 'Good', ItemFineAmount: 0.00 },
+          { LineItemID: 5008, TransactionID: 3008, ItemID: 4008, ReturnDate: null, ReturnCondition: null, ItemFineAmount: 0.00 },
+          { LineItemID: 5009, TransactionID: 3009, ItemID: 4009, ReturnDate: null, ReturnCondition: null, ItemFineAmount: 0.00 },
+          { LineItemID: 5010, TransactionID: 3010, ItemID: 4010, ReturnDate: null, ReturnCondition: null, ItemFineAmount: 0.00 },
+        ],
+      };
+    }
+
+    // ==========================================================
+    // 2. STATE MANAGEMENT (localStorage)
+    // ==========================================================
+    let db = loadState();
+    let currentStaffId = null;
+    let currentView = 'login';
+
+    // UI Filter States
+    let uiState = {
+      scannerSearch: '',
+      scannerRoleFilter: 'All',
+      selectedBorrowerId: 1005,
+      invCategory: 'All',
+      invStatus: 'All',
+      invSearch: '',
+      checkoutBorrowerId: 1001,
+      checkoutDate: REFERENCE_DATE,
+      checkoutSelectedItems: [],
+      returnsFilter: 'All',
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {
+        console.warn('Could not load localStorage state, falling back to seed:', e);
+      }
+      const seed = getSeedData();
+      saveState(seed);
+      return seed;
+    }
+
+    function saveState(stateToSave = db) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(stateToSave));
+      } catch (e) {
+        console.warn('Could not save state to localStorage:', e);
+      }
+    }
+
+    // ==========================================================
+    // 3. DATE & FORMATTING HELPERS (UTC-safe to prevent off-by-1)
+    // ==========================================================
+    function parseUTCDate(dateStr) {
+      const [y, m, d] = dateStr.split('-').map(Number);
+      return Date.UTC(y, m - 1, d);
+    }
+
+    function addDays(dateStr, days) {
+      const ms = parseUTCDate(dateStr) + days * 86400000;
+      const dt = new Date(ms);
+      const y = dt.getUTCFullYear();
+      const m = String(dt.getUTCMonth() + 1).padStart(2, '0');
+      const d = String(dt.getUTCDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function diffDays(dateStrA, dateStrB) {
+      return Math.round((parseUTCDate(dateStrA) - parseUTCDate(dateStrB)) / 86400000);
+    }
+
+    function formatPHP(amount) {
+      return `₱${Number(amount || 0).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    }
+
+    function getBorrowerLimit(borrower) {
+      return borrower.Subtype === 'Teacher' ? 5 : 3;
+    }
+
+    function getHeldLineItems(borrowerId) {
+      const txIds = new Set(db.transactions.filter(t => t.BorrowerID === borrowerId).map(t => t.TransactionID));
+      return db.lineItems.filter(li => txIds.has(li.TransactionID) && li.ReturnDate === null);
+    }
+
+    function getBorrowerUnpaidFines(borrowerId) {
+      return db.transactions
+        .filter(t => t.BorrowerID === borrowerId && t.FinePaidStatus === 'Unpaid')
+        .reduce((sum, t) => sum + Number(t.TotalFineAmount), 0);
+    }
+
+    function getNextTransactionId() {
+      return db.transactions.reduce((max, t) => Math.max(max, t.TransactionID), 3000) + 1;
+    }
+
+    function getNextLineItemId() {
+      return db.lineItems.reduce((max, li) => Math.max(max, li.LineItemID), 5000) + 1;
+    }
+
+    function getAccessName(accessId) {
+      const found = db.accessLevels.find(a => a.AccessID === accessId);
+      return found ? found.AccessName : 'Staff';
+    }
+
+    function getCurrentStaff() {
+      return db.staff.find(s => s.StaffID === currentStaffId) || db.staff[0];
+    }
+
+    // Semantic Badge Helpers
+    function statusBadge(status) {
+      const map = {
+        Available: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+        Eligible: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+        Paid: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+        Good: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+        Overdue: 'bg-rose-50 text-rose-700 border-rose-200',
+        Unpaid: 'bg-rose-50 text-rose-700 border-rose-200',
+        Blocked: 'bg-rose-50 text-rose-700 border-rose-200',
+        Damaged: 'bg-rose-50 text-rose-700 border-rose-200',
+        Lost: 'bg-rose-50 text-rose-700 border-rose-200',
+        Borrowed: 'bg-amber-50 text-amber-700 border-amber-200',
+        Admin: 'bg-indigo-50 text-indigo-700 border-indigo-200',
+        Staff: 'bg-slate-100 text-slate-700 border-slate-200',
+        'N/A': 'bg-slate-100 text-slate-500 border-slate-200',
+        Student: 'bg-sky-50 text-sky-700 border-sky-200',
+        Teacher: 'bg-violet-50 text-violet-700 border-violet-200',
+      };
+      const cls = map[status] || 'bg-slate-100 text-slate-600 border-slate-200';
+      return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${cls}">${status}</span>`;
+    }
+
+    // ==========================================================
+    // 4. TOAST & MODAL UTILITIES
+    // ==========================================================
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const colors = {
+        success: 'bg-emerald-600 text-white',
+        error: 'bg-rose-600 text-white',
+        info: 'bg-[#1E1B6E] text-white',
+      };
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg text-xs font-semibold flex items-center justify-between gap-3 transition-all duration-200 ${colors[type] || colors.info}`;
+      toast.innerHTML = `<span>${message}</span><button onclick="this.parentElement.remove()" class="opacity-75 hover:opacity-100 text-sm leading-none">&times;</button>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        setTimeout(() => toast.remove(), 220);
+      }, 3600);
+    }
+
+    function openModal(id) {
+      const el = document.getElementById(id);
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      el.classList.add('hidden');
+      el.classList.remove('flex');
+    }
+
+    function openResetModal() {
+      openModal('modal-reset');
+    }
+
+    function confirmResetBaseline() {
+      db = getSeedData();
+      saveState(db);
+      uiState.checkoutSelectedItems = [];
+      closeModal('modal-reset');
+      renderCurrentView();
+      showToast('Database reset to original ulabtrack_db 10-row baseline.', 'info');
+    }
+
+    // ==========================================================
+    // 5. AUTHENTICATION & NAVIGATION
+    // ==========================================================
+    document.getElementById('login-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const id = Number(document.getElementById('login-staff-id').value);
+      const staff = db.staff.find(s => s.StaffID === id);
+      const errBox = document.getElementById('login-error');
+      if (!staff) {
+        errBox.textContent = `StaffID ${id} not found in STAFF table (valid range: 2001–2010).`;
+        errBox.classList.remove('hidden');
+        return;
+      }
+      errBox.classList.add('hidden');
+      loginAs(staff.StaffID);
+    });
+
+    function quickLogin(staffId) {
+      document.getElementById('login-staff-id').value = staffId;
+      loginAs(staffId);
+    }
+
+    function loginAs(staffId) {
+      currentStaffId = staffId;
+      document.getElementById('view-login').classList.add('hidden');
+      document.getElementById('app-shell').classList.remove('hidden');
+      updateSidebarStaff();
+      navigateTo('dashboard');
+      const staff = getCurrentStaff();
+      showToast(`Signed in as ${staff.FullName} (${getAccessName(staff.AccessID)})`, 'success');
+    }
+
+    function logout() {
+      currentStaffId = null;
+      currentView = 'login';
+      document.getElementById('app-shell').classList.add('hidden');
+      document.getElementById('view-login').classList.remove('hidden');
+      toggleMobileSidebar(false);
+    }
+
+    function updateSidebarStaff() {
+      const staff = getCurrentStaff();
+      const access = getAccessName(staff.AccessID);
+      document.getElementById('sidebar-staff-id').textContent = `StaffID: ${staff.StaffID}`;
+      document.getElementById('sidebar-staff-name').textContent = staff.FullName;
+      document.getElementById('sidebar-staff-job').textContent = staff.JobRole;
+      const roleEl = document.getElementById('sidebar-staff-role');
+      roleEl.textContent = access;
+      roleEl.className = access === 'Admin'
+        ? 'px-2 py-0.5 rounded-full text-[10px] font-semibold bg-indigo-100 text-indigo-700'
+        : 'px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-200 text-slate-700';
+    }
+
+    function toggleMobileSidebar(open) {
+      const sidebar = document.getElementById('sidebar');
+      const backdrop = document.getElementById('sidebar-backdrop');
+      if (open) {
+        sidebar.classList.remove('-translate-x-full');
+        backdrop.classList.remove('hidden');
+      } else {
+        sidebar.classList.add('-translate-x-full');
+        backdrop.classList.add('hidden');
+      }
+    }
+
+    const PAGE_META = {
+      dashboard: { title: 'Dashboard Overview', badge: 'OVERVIEW', subtitle: `Real-time laboratory & library circulation summary (Reference Date: ${REFERENCE_DATE})` },
+      scanner: { title: 'Borrower Status Searcher & ID Scanner', badge: 'BORROWER • STUDENT • TEACHER', subtitle: 'Verify borrower eligibility, subtype limits (3 vs 5), and held items' },
+      inventory: { title: 'Inventory Search & Condition Monitoring', badge: 'ITEM', subtitle: 'Track physical assets across Books, AV Equipment, and Devices' },
+      checkout: { title: 'New Borrow Checkout', badge: 'TRANSACTION + LINE_ITEM', subtitle: 'Enforces eligibility, item limits, and 7-day due date rules' },
+      returns: { title: 'Transactions, Returns & Fine Management', badge: 'RETURNS • FINES', subtitle: 'Process returns, compute ₱25/day late fees, and assess damage penalties' },
+      staff: { title: 'Staff & Access Levels', badge: 'STAFF • ACCESS_LEVEL', subtitle: 'Manage librarian permissions and system role assignments' },
+    };
+
+    function navigateTo(view) {
+      currentView = view;
+      toggleMobileSidebar(false);
+      const meta = PAGE_META[view];
+      document.getElementById('page-title').textContent = meta.title;
+      document.getElementById('page-badge').textContent = meta.badge;
+      document.getElementById('page-subtitle').textContent = meta.subtitle;
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.getAttribute('data-nav') === view;
+        btn.className = active
+          ? 'nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-[#1E1B6E] text-white shadow-xs transition cursor-pointer'
+          : 'nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition cursor-pointer';
+      });
+
+      renderCurrentView();
+    }
+
+    function renderCurrentView() {
+      const container = document.getElementById('main-content');
+      if (currentView === 'dashboard') container.innerHTML = renderDashboard();
+      else if (currentView === 'scanner') container.innerHTML = renderScanner();
+      else if (currentView === 'inventory') container.innerHTML = renderInventory();
+      else if (currentView === 'checkout') container.innerHTML = renderCheckout();
+      else if (currentView === 'returns') container.innerHTML = renderReturns();
+      else if (currentView === 'staff') container.innerHTML = renderStaff();
+    }
+
+    // ==========================================================
+    // 6. VIEW 02: DASHBOARD OVERVIEW
+    // ==========================================================
+    function renderDashboard() {
+      const totalItems = db.items.length;
+      const availableItems = db.items.filter(i => i.Status === 'Available').length;
+      const activeLineItems = db.lineItems.filter(li => li.ReturnDate === null);
+      const overdueCount = db.items.filter(i => i.Status === 'Overdue').length;
+      const unpaidFinesTotal = db.transactions
+        .filter(t => t.FinePaidStatus === 'Unpaid')
+        .reduce((sum, t) => sum + Number(t.TotalFineAmount), 0);
+      const activeBorrowers = db.borrowers.filter(b => b.Eligibility === 1).length;
+      const blockedBorrowers = db.borrowers.filter(b => b.Eligibility === 0).length;
+
+      // Active borrowings or unpaid fines
+      const alertRows = db.lineItems
+        .map(li => {
+          const tx = db.transactions.find(t => t.TransactionID === li.TransactionID);
+          const borrower = db.borrowers.find(b => b.BorrowerID === tx.BorrowerID);
+          const item = db.items.find(i => i.ItemID === li.ItemID);
+          return { li, tx, borrower, item };
+        })
+        .filter(r => r.li.ReturnDate === null || r.tx.FinePaidStatus === 'Unpaid')
+        .sort((a, b) => a.tx.TransactionID - b.tx.TransactionID);
+
+      return `
+        <!-- KPI Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-6">
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Total Inventory</span>
+              <span class="px-2 py-0.5 rounded-md bg-slate-100 text-[10px] font-bold text-slate-500">ITEM</span>
+            </div>
+            <div class="flex items-baseline gap-2.5">
+              <span class="text-3xl font-extrabold text-slate-900">${totalItems}</span>
+              <span class="text-xs font-semibold text-emerald-600">${availableItems} Available</span>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Currently Out</span>
+              <span class="px-2 py-0.5 rounded-full bg-rose-50 text-rose-600 text-[10px] font-bold border border-rose-200">${overdueCount} Overdue</span>
+            </div>
+            <div class="flex items-baseline gap-2.5">
+              <span class="text-3xl font-extrabold text-slate-900">${activeLineItems.length}</span>
+              <span class="text-xs font-medium text-slate-500">Active Line Items</span>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Unpaid Fines</span>
+              <span class="px-2 py-0.5 rounded-md bg-amber-50 text-amber-700 text-[10px] font-bold border border-amber-200">PHP</span>
+            </div>
+            <div class="text-3xl font-extrabold text-rose-600 font-mono">${formatPHP(unpaidFinesTotal)}</div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Active Borrowers</span>
+              <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[10px] font-bold">${blockedBorrowers} Blocked</span>
+            </div>
+            <div class="flex items-baseline gap-1.5">
+              <span class="text-3xl font-extrabold text-slate-900">${activeBorrowers}</span>
+              <span class="text-xs font-medium text-slate-500">/ ${db.borrowers.length} Registered</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Main Two-Column Grid -->
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
+          <!-- Left: Active Borrowings & Unpaid Fine Alerts -->
+          <div class="xl:col-span-8 bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden flex flex-col">
+            <div class="px-5 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="text-sm font-bold text-slate-900">Active Borrowings &amp; Unpaid Fine Alerts</h2>
+                <p class="text-xs text-slate-500">Live records from TRANSACTION &amp; TRANSACTION_LINE_ITEM</p>
+              </div>
+              <button type="button" onclick="navigateTo('returns')" class="text-xs font-semibold text-[#1E1B6E] hover:underline cursor-pointer">
+                View All ${db.lineItems.length} Logs &rarr;
+              </button>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                    <th class="py-3 px-4">Tx ID</th>
+                    <th class="py-3 px-4">Borrower</th>
+                    <th class="py-3 px-4">Item</th>
+                    <th class="py-3 px-4">Due Date</th>
+                    <th class="py-3 px-4">Total Fine</th>
+                    <th class="py-3 px-4 text-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 text-xs">
+                  ${alertRows.length === 0 ? `
+                    <tr><td colspan="6" class="py-8 text-center text-slate-400">All items returned and all fines settled!</td></tr>
+                  ` : alertRows.map(({ li, tx, borrower, item }) => {
+                    const isUnreturned = li.ReturnDate === null;
+                    return `
+                      <tr class="hover:bg-slate-50/80 transition">
+                        <td class="py-3 px-4 font-mono font-bold text-[#1E1B6E]">#${tx.TransactionID}</td>
+                        <td class="py-3 px-4">
+                          <div class="font-semibold text-slate-900">${borrower.FullName}</div>
+                          <div class="text-[11px] text-slate-400 font-mono">ID: ${borrower.BorrowerID}</div>
+                        </td>
+                        <td class="py-3 px-4">
+                          <div class="font-medium text-slate-800">${item.ItemName}</div>
+                          <div class="text-[11px] text-slate-400 font-mono">Item #${item.ItemID}</div>
+                        </td>
+                        <td class="py-3 px-4 font-mono ${isUnreturned && tx.DueDate < REFERENCE_DATE ? 'text-rose-600 font-semibold' : 'text-slate-600'}">${tx.DueDate}</td>
+                        <td class="py-3 px-4 font-mono font-semibold ${tx.TotalFineAmount > 0 ? 'text-rose-600' : 'text-slate-500'}">${formatPHP(tx.TotalFineAmount)}</td>
+                        <td class="py-3 px-4 text-right">
+                          ${isUnreturned
+                            ? `<button type="button" onclick="openReturnModal(${li.LineItemID})" class="px-3 py-1.5 rounded-lg bg-[#1E1B6E] hover:bg-[#131147] text-white text-[11px] font-semibold transition cursor-pointer">Process Return</button>`
+                            : `<button type="button" onclick="settleFine(${tx.TransactionID})" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold transition cursor-pointer">Settle Fine</button>`
+                          }
+                        </td>
+                      </tr>
+                    `;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Right: Database Rules Enforced -->
+          <div class="xl:col-span-4 bg-white rounded-2xl border border-slate-200 shadow-xs p-5 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <h2 class="text-sm font-bold text-slate-900">Database Rules Enforced</h2>
+                <span class="px-2 py-0.5 rounded-md bg-indigo-50 text-[#1E1B6E] text-[10px] font-bold font-mono">MySQL 8.0+</span>
+              </div>
+              <p class="text-xs text-slate-500 mb-4">Constraints &amp; triggers built into <code class="font-mono text-slate-700">ulabtrack_db</code>:</p>
+
+              <div class="space-y-3">
+                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
+                  <div class="text-xs font-bold text-slate-900">1. Eligibility Verification</div>
+                  <p class="text-[11px] text-slate-600 mt-0.5">Blocks borrowers with <code class="font-mono bg-white px-1 rounded">Eligibility = 0</code> (e.g., ID 1003, 1008).</p>
+                </div>
+                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
+                  <div class="text-xs font-bold text-slate-900">2. Role-Based Item Limits</div>
+                  <p class="text-[11px] text-slate-600 mt-0.5">Students max <strong>3 items</strong>; Teachers max <strong>5 items</strong> (<code class="font-mono bg-white px-1 rounded">trg_line_borrow_limit</code>).</p>
+                </div>
+                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
+                  <div class="text-xs font-bold text-slate-900">3. 7-Day Duration &amp; Due Date</div>
+                  <p class="text-[11px] text-slate-600 mt-0.5"><code class="font-mono bg-white px-1 rounded">DueDate = BorrowDate + 7 days</code> enforced by CHECK constraint.</p>
+                </div>
+                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
+                  <div class="text-xs font-bold text-slate-900">4. Late &amp; Damage Fines</div>
+                  <p class="text-[11px] text-slate-600 mt-0.5"><strong>&#8369;25.00/day</strong> late fee + <code class="font-mono bg-white px-1 rounded">ItemFineAmount</code> for Damaged/Lost items.</p>
+                </div>
+              </div>
+            </div>
+
+            <button type="button" onclick="navigateTo('checkout')"
+              class="mt-5 w-full py-2.5 px-4 rounded-xl bg-[#1E1B6E] hover:bg-[#131147] text-white text-xs font-semibold transition cursor-pointer">
+              Test Rules in Borrow Checkout &rarr;
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    // ==========================================================
+    // 7. VIEW 03: ID SCANNER & BORROWERS
+    // ==========================================================
+    function renderScanner() {
+      const q = uiState.scannerSearch.trim().toLowerCase();
+      const filteredBorrowers = db.borrowers.filter(b => {
+        const matchesRole = uiState.scannerRoleFilter === 'All' || b.Subtype === uiState.scannerRoleFilter;
+        const matchesSearch = !q || String(b.BorrowerID).includes(q) || b.FullName.toLowerCase().includes(q) || b.Department.toLowerCase().includes(q);
+        return matchesRole && matchesSearch;
+      });
+
+      const selected = db.borrowers.find(b => b.BorrowerID === uiState.selectedBorrowerId) || db.borrowers[0];
+      const heldLines = getHeldLineItems(selected.BorrowerID);
+      const limit = getBorrowerLimit(selected);
+      const unpaidBalance = getBorrowerUnpaidFines(selected.BorrowerID);
+      const isEligible = selected.Eligibility === 1;
+
+      return `
+        <!-- Search & Quick-Scan Presets -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs mb-6">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-end">
+            <div class="lg:col-span-6">
+              <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Student / Teacher ID Scanner or Name Search</label>
+              <input type="text" value="${uiState.scannerSearch}" oninput="onScannerSearch(this.value)" placeholder="Scan ID (e.g., 1005) or type borrower name..."
+                class="w-full px-4 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#1E1B6E]" />
+            </div>
+            <div class="lg:col-span-6">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Quick-Scan Presets</div>
+              <div class="flex flex-wrap gap-2">
+                <button type="button" onclick="quickScanBorrower(1001)" class="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-indigo-50 hover:border-indigo-300 text-xs font-semibold text-slate-700 cursor-pointer">1001 &bull; Student OK</button>
+                <button type="button" onclick="quickScanBorrower(1003)" class="px-3 py-2 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-xs font-semibold text-rose-700 cursor-pointer">1003 &bull; Blocked</button>
+                <button type="button" onclick="quickScanBorrower(1005)" class="px-3 py-2 rounded-xl border border-amber-200 bg-amber-50 hover:bg-amber-100 text-xs font-semibold text-amber-800 cursor-pointer">1005 &bull; &#8369;525 Fine</button>
+                <button type="button" onclick="quickScanBorrower(1011)" class="px-3 py-2 rounded-xl border border-violet-200 bg-violet-50 hover:bg-violet-100 text-xs font-semibold text-violet-700 cursor-pointer">1011 &bull; Teacher (5 Max)</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
+          <!-- Left: Borrower Profile Card -->
+          <div class="xl:col-span-5 bg-white rounded-2xl border border-slate-200 p-6 shadow-xs flex flex-col justify-between">
+            <div>
+              <div class="flex items-start justify-between gap-3 mb-4">
+                <div>
+                  <div class="flex items-center gap-2 mb-1">
+                    <span class="text-xs font-mono font-bold text-slate-500">BorrowerID: ${selected.BorrowerID}</span>
+                    ${statusBadge(selected.Subtype)}
+                  </div>
+                  <h2 class="text-xl font-extrabold text-slate-900">${selected.FullName}</h2>
+                  <p class="text-xs text-slate-500 mt-0.5">
+                    ${selected.Subtype === 'Student'
+                      ? `${selected.Course} &bull; ${selected.YearLevel} (${selected.Section})`
+                      : `Faculty Member &bull; Employment Status: ${selected.EmploymentStatus}`
+                    }
+                  </p>
+                </div>
+                ${statusBadge(isEligible ? 'Eligible' : 'Blocked')}
+              </div>
+
+              <div class="grid grid-cols-2 gap-3 my-4">
+                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                  <div class="text-[11px] font-semibold text-slate-500">Borrowing Limit Usage</div>
+                  <div class="text-lg font-extrabold text-slate-900 mt-0.5">${heldLines.length} / ${limit} <span class="text-xs font-medium text-slate-500">items</span></div>
+                </div>
+                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                  <div class="text-[11px] font-semibold text-slate-500">Unpaid Fine Balance</div>
+                  <div class="text-lg font-extrabold font-mono mt-0.5 ${unpaidBalance > 0 ? 'text-rose-600' : 'text-emerald-600'}">${formatPHP(unpaidBalance)}</div>
+                </div>
+              </div>
+
+              <div class="space-y-2 text-xs py-3 border-y border-slate-100">
+                <div class="flex justify-between gap-4">
+                  <span class="text-slate-500">Department:</span>
+                  <span class="font-semibold text-slate-800 text-right">${selected.Department}</span>
+                </div>
+                <div class="flex justify-between gap-4">
+                  <span class="text-slate-500">Contact Number:</span>
+                  <span class="font-mono font-semibold text-slate-800">${selected.ContactNumber}</span>
+                </div>
+              </div>
+
+              <div class="mt-4">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Currently Held Items (${heldLines.length})</div>
+                ${heldLines.length === 0
+                  ? `<div class="p-3 rounded-xl bg-slate-50 border border-dashed border-slate-200 text-xs text-slate-400 text-center">No active unreturned items.</div>`
+                  : `<div class="space-y-2">${heldLines.map(li => {
+                      const item = db.items.find(i => i.ItemID === li.ItemID);
+                      const tx = db.transactions.find(t => t.TransactionID === li.TransactionID);
+                      return `
+                        <div class="p-3 rounded-xl bg-amber-50/60 border border-amber-200 flex items-center justify-between gap-2 text-xs">
+                          <div>
+                            <div class="font-semibold text-slate-900">${item.ItemName}</div>
+                            <div class="text-[11px] text-slate-500 font-mono">Tx #${tx.TransactionID} &bull; Due: ${tx.DueDate}</div>
+                          </div>
+                          <button type="button" onclick="openReturnModal(${li.LineItemID})" class="px-2.5 py-1 rounded-lg bg-[#1E1B6E] text-white text-[11px] font-semibold cursor-pointer shrink-0">Return</button>
+                        </div>
+                      `;
+                    }).join('')}</div>`
+                }
+              </div>
+            </div>
+
+            <div class="mt-6 pt-4 border-t border-slate-100 flex flex-wrap gap-2.5">
+              <button type="button" onclick="toggleBorrowerEligibility(${selected.BorrowerID})"
+                class="flex-1 py-2.5 px-3 rounded-xl border text-xs font-semibold transition cursor-pointer ${isEligible ? 'border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700' : 'border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-700'}">
+                ${isEligible ? 'Suspend Eligibility' : 'Restore Eligibility'}
+              </button>
+              <button type="button" onclick="goToCheckoutWithBorrower(${selected.BorrowerID})"
+                class="flex-1 py-2.5 px-3 rounded-xl bg-[#1E1B6E] hover:bg-[#131147] text-white text-xs font-semibold transition cursor-pointer">
+                Checkout Item &rarr;
+              </button>
+            </div>
+          </div>
+
+          <!-- Right: Registered Borrowers Table -->
+          <div class="xl:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden flex flex-col">
+            <div class="px-5 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 class="text-sm font-bold text-slate-900">Registered Borrowers (BORROWER Supertype)</h2>
+                <p class="text-xs text-slate-500">Click any row to inspect subtype details (STUDENT / TEACHER)</p>
+              </div>
+              <select onchange="onScannerRoleFilter(this.value)" class="px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-700">
+                <option value="All" ${uiState.scannerRoleFilter === 'All' ? 'selected' : ''}>All Roles (${db.borrowers.length})</option>
+                <option value="Student" ${uiState.scannerRoleFilter === 'Student' ? 'selected' : ''}>Students (${db.borrowers.filter(b => b.Subtype === 'Student').length})</option>
+                <option value="Teacher" ${uiState.scannerRoleFilter === 'Teacher' ? 'selected' : ''}>Teachers (${db.borrowers.filter(b => b.Subtype === 'Teacher').length})</option>
+              </select>
+            </div>
+            <div class="overflow-x-auto max-h-[480px] overflow-y-auto">
+              <table class="w-full text-left border-collapse">
+                <thead class="sticky top-0 bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                  <tr>
+                    <th class="py-3 px-4">ID</th>
+                    <th class="py-3 px-4">Full Name</th>
+                    <th class="py-3 px-4">Subtype</th>
+                    <th class="py-3 px-4">Eligibility</th>
+                    <th class="py-3 px-4 text-right">Held</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 text-xs">
+                  ${filteredBorrowers.map(b => {
+                    const held = getHeldLineItems(b.BorrowerID).length;
+                    const lim = getBorrowerLimit(b);
+                    const isSel = b.BorrowerID === selected.BorrowerID;
+                    return `
+                      <tr onclick="selectBorrower(${b.BorrowerID})" class="cursor-pointer transition ${isSel ? 'bg-indigo-50/70' : 'hover:bg-slate-50'}">
+                        <td class="py-3 px-4 font-mono font-bold text-slate-700">${b.BorrowerID}</td>
+                        <td class="py-3 px-4 font-semibold text-slate-900">${b.FullName}</td>
+                        <td class="py-3 px-4">${statusBadge(b.Subtype)}</td>
+                        <td class="py-3 px-4">${statusBadge(b.Eligibility === 1 ? 'Eligible' : 'Blocked')}</td>
+                        <td class="py-3 px-4 text-right font-mono font-semibold text-slate-600">${held} / ${lim}</td>
+                      </tr>
+                    `;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function onScannerSearch(val) {
+      uiState.scannerSearch = val;
+      const exact = db.borrowers.find(b => String(b.BorrowerID) === val.trim());
+      if (exact) uiState.selectedBorrowerId = exact.BorrowerID;
+      renderCurrentView();
+    }
+
+    function onScannerRoleFilter(val) {
+      uiState.scannerRoleFilter = val;
+      renderCurrentView();
+    }
+
+    function quickScanBorrower(id) {
+      uiState.selectedBorrowerId = id;
+      uiState.scannerSearch = String(id);
+      renderCurrentView();
+    }
+
+    function selectBorrower(id) {
+      uiState.selectedBorrowerId = id;
+      renderCurrentView();
+    }
+
+    function toggleBorrowerEligibility(id) {
+      const b = db.borrowers.find(x => x.BorrowerID === id);
+      if (!b) return;
+      b.Eligibility = b.Eligibility === 1 ? 0 : 1;
+      saveState();
+      renderCurrentView();
+      showToast(`${b.FullName} is now ${b.Eligibility === 1 ? 'Eligible (1)' : 'Blocked (0)'}.`, b.Eligibility === 1 ? 'success' : 'info');
+    }
+
+    function goToCheckoutWithBorrower(id) {
+      uiState.checkoutBorrowerId = id;
+      uiState.checkoutSelectedItems = [];
+      navigateTo('checkout');
+    }
+
+    // ==========================================================
+    // 8. VIEW 04: INVENTORY & CONDITION
+    // ==========================================================
+    function renderInventory() {
+      const categories = ['All', 'Books', 'AV Equipment', 'Devices'];
+      const q = uiState.invSearch.trim().toLowerCase();
+      const filtered = db.items.filter(item => {
+        const matchCat = uiState.invCategory === 'All' || item.Category === uiState.invCategory;
+        const matchStat = uiState.invStatus === 'All' || item.Status === uiState.invStatus;
+        const matchSearch = !q || String(item.ItemID).includes(q) || item.ItemName.toLowerCase().includes(q);
+        return matchCat && matchStat && matchSearch;
+      });
+
+      return `
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs mb-6 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-1.5">
+            ${categories.map(cat => `
+              <button type="button" onclick="setInvCategory('${cat}')"
+                class="px-3.5 py-2 rounded-xl text-xs font-semibold transition cursor-pointer ${uiState.invCategory === cat ? 'bg-[#1E1B6E] text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">
+                ${cat === 'All' ? 'All Categories' : cat}
+              </button>
+            `).join('')}
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5 w-full sm:w-auto">
+            <select onchange="setInvStatus(this.value)" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-700">
+              <option value="All" ${uiState.invStatus === 'All' ? 'selected' : ''}>All Statuses</option>
+              <option value="Available" ${uiState.invStatus === 'Available' ? 'selected' : ''}>Available</option>
+              <option value="Borrowed" ${uiState.invStatus === 'Borrowed' ? 'selected' : ''}>Borrowed</option>
+              <option value="Overdue" ${uiState.invStatus === 'Overdue' ? 'selected' : ''}>Overdue</option>
+              <option value="Damaged" ${uiState.invStatus === 'Damaged' ? 'selected' : ''}>Damaged</option>
+            </select>
+            <input type="text" value="${uiState.invSearch}" oninput="setInvSearch(this.value)" placeholder="Search ItemID or ItemName..."
+              class="flex-1 sm:w-56 px-3.5 py-2 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white text-xs font-medium focus:outline-none focus:ring-2 focus:ring-[#1E1B6E]" />
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                  <th class="py-3.5 px-5">ItemID</th>
+                  <th class="py-3.5 px-5">Item Name</th>
+                  <th class="py-3.5 px-5">Category</th>
+                  <th class="py-3.5 px-5">Current Condition</th>
+                  <th class="py-3.5 px-5">Status</th>
+                  <th class="py-3.5 px-5 text-right">Condition / Status Action</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 text-xs">
+                ${filtered.length === 0 ? `
+                  <tr><td colspan="6" class="py-10 text-center text-slate-400">No inventory items match your filter.</td></tr>
+                ` : filtered.map(item => `
+                  <tr class="hover:bg-slate-50/80 transition">
+                    <td class="py-3.5 px-5 font-mono font-bold text-[#1E1B6E]">${item.ItemID}</td>
+                    <td class="py-3.5 px-5 font-semibold text-slate-900">${item.ItemName}</td>
+                    <td class="py-3.5 px-5 text-slate-600">${item.Category}</td>
+                    <td class="py-3.5 px-5">${statusBadge(item.CurrentCondition)}</td>
+                    <td class="py-3.5 px-5">${statusBadge(item.Status)}</td>
+                    <td class="py-3.5 px-5 text-right">
+                      <button type="button" onclick="openInventoryModal(${item.ItemID})"
+                        class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 text-[11px] font-semibold transition cursor-pointer">
+                        Update Condition
+                      </button>
+                    </td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function setInvCategory(cat) { uiState.invCategory = cat; renderCurrentView(); }
+    function setInvStatus(st) { uiState.invStatus = st; renderCurrentView(); }
+    function setInvSearch(val) { uiState.invSearch = val; renderCurrentView(); }
+
+    function openInventoryModal(itemId) {
+      const item = db.items.find(i => i.ItemID === itemId);
+      if (!item) return;
+      document.getElementById('inv-modal-itemid').value = item.ItemID;
+      document.getElementById('inv-modal-title').textContent = `Item #${item.ItemID}: ${item.ItemName}`;
+      document.getElementById('inv-modal-condition').value = item.CurrentCondition;
+      document.getElementById('inv-modal-status').value = item.Status;
+      openModal('modal-inventory');
+    }
+
+    document.getElementById('inv-audit-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const itemId = Number(document.getElementById('inv-modal-itemid').value);
+      const item = db.items.find(i => i.ItemID === itemId);
+      if (!item) return;
+      item.CurrentCondition = document.getElementById('inv-modal-condition').value;
+      item.Status = document.getElementById('inv-modal-status').value;
+      saveState();
+      closeModal('modal-inventory');
+      renderCurrentView();
+      showToast(`Updated Item #${item.ItemID} (${item.CurrentCondition} / ${item.Status}).`, 'success');
+    });
+
+    // ==========================================================
+    // 9. VIEW 05: NEW BORROW CHECKOUT
+    // ==========================================================
+    function renderCheckout() {
+      const borrower = db.borrowers.find(b => b.BorrowerID === uiState.checkoutBorrowerId) || db.borrowers[0];
+      const staff = getCurrentStaff();
+      const isEligible = borrower.Eligibility === 1;
+      const heldCount = getHeldLineItems(borrower.BorrowerID).length;
+      const maxLimit = getBorrowerLimit(borrower);
+      const remainingSlots = Math.max(0, maxLimit - heldCount);
+
+      // Clean out any selected items that are no longer available
+      const availableItems = db.items.filter(i => i.Status === 'Available');
+      uiState.checkoutSelectedItems = uiState.checkoutSelectedItems.filter(id => availableItems.some(i => i.ItemID === id));
+
+      const dueDate = addDays(uiState.checkoutDate, 7);
+      const nextTxId = getNextTransactionId();
+      const canSubmit = isEligible && uiState.checkoutSelectedItems.length > 0 && uiState.checkoutSelectedItems.length <= remainingSlots;
+
+      return `
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
+          <!-- Left: 3-Step Borrow Form -->
+          <div class="xl:col-span-7 bg-white rounded-2xl border border-slate-200 p-6 shadow-xs space-y-6">
+            <div>
+              <h2 class="text-base font-bold text-slate-900">Create New Borrowing Transaction</h2>
+              <p class="text-xs text-slate-500">Inserts into TRANSACTION &amp; TRANSACTION_LINE_ITEM with trigger validation.</p>
+            </div>
+
+            <!-- Step 1: Borrower -->
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">1. Select Borrower (BorrowerID)</label>
+              <select onchange="onCheckoutBorrowerChange(Number(this.value))"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#1E1B6E]">
+                ${db.borrowers.map(b => `
+                  <option value="${b.BorrowerID}" ${b.BorrowerID === borrower.BorrowerID ? 'selected' : ''}>
+                    ${b.BorrowerID} - ${b.FullName} (${b.Subtype})${b.Eligibility === 0 ? ' [BLOCKED]' : ''}
+                  </option>
+                `).join('')}
+              </select>
+
+              ${!isEligible ? `
+                <div class="mt-2.5 p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold">
+                  Trigger Blocked: Borrower #${borrower.BorrowerID} has Eligibility = 0. Restore eligibility in ID Scanner before checkout.
+                </div>
+              ` : `
+                <div class="mt-2 text-xs font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2">
+                  Eligible ${borrower.Subtype} &bull; Currently holding <strong>${heldCount}/${maxLimit}</strong> items. Can borrow up to <strong>${remainingSlots}</strong> more item(s).
+                </div>
+              `}
+            </div>
+
+            <!-- Step 2: Dates -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">2. Borrow Date</label>
+                <input type="date" value="${uiState.checkoutDate}" onchange="onCheckoutDateChange(this.value)"
+                  class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#1E1B6E]" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Duration Rule</label>
+                <input type="text" value="7 Days (Standard Rule)" disabled
+                  class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-100 text-xs font-semibold text-slate-500 cursor-not-allowed" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Calculated Due Date</label>
+                <input type="text" value="${dueDate}" disabled
+                  class="w-full px-3 py-2.5 rounded-xl border border-indigo-200 bg-indigo-50/70 text-xs font-mono font-bold text-[#1E1B6E]" />
+              </div>
+            </div>
+
+            <!-- Step 3: Available Items -->
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <label class="text-xs font-bold uppercase tracking-wider text-slate-500">3. Select Available Items (Status = 'Available')</label>
+                <span class="text-xs font-semibold ${uiState.checkoutSelectedItems.length + heldCount >= maxLimit ? 'text-amber-600' : 'text-slate-500'}">
+                  ${uiState.checkoutSelectedItems.length + heldCount} / ${maxLimit} items (${heldCount} already held)
+                </span>
+              </div>
+
+              ${availableItems.length === 0 ? `
+                <div class="p-6 rounded-xl bg-slate-50 border border-dashed border-slate-200 text-center text-xs text-slate-400">No items currently have Status = 'Available'.</div>
+              ` : `
+                <div class="space-y-2 max-h-72 overflow-y-auto pr-1">
+                  ${availableItems.map(item => {
+                    const checked = uiState.checkoutSelectedItems.includes(item.ItemID);
+                    const disabled = !isEligible || (!checked && uiState.checkoutSelectedItems.length >= remainingSlots);
+                    return `
+                      <label class="flex items-center justify-between gap-3 p-3.5 rounded-xl border transition ${checked ? 'border-[#1E1B6E] bg-indigo-50/50' : 'border-slate-200 hover:bg-slate-50'} ${disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}">
+                        <div class="flex items-center gap-3 min-w-0">
+                          <input type="checkbox" ${checked ? 'checked' : ''} ${disabled ? 'disabled' : ''} onchange="toggleCheckoutItem(${item.ItemID})"
+                            class="w-4 h-4 rounded accent-[#1E1B6E]" />
+                          <div class="min-w-0">
+                            <div class="text-xs font-bold text-slate-900 truncate">${item.ItemName}</div>
+                            <div class="text-[11px] text-slate-500 font-mono">ItemID: ${item.ItemID} &bull; ${item.Category}</div>
+                          </div>
+                        </div>
+                        ${statusBadge('Available')}
+                      </label>
+                    `;
+                  }).join('')}
+                </div>
+              `}
+            </div>
+          </div>
+
+          <!-- Right: Preview Receipt -->
+          <div class="xl:col-span-5 bg-white rounded-2xl border border-slate-200 p-6 shadow-xs flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between border-b border-slate-100 pb-4 mb-4">
+                <div>
+                  <div class="text-[11px] font-bold uppercase tracking-wider text-indigo-600">Preview Receipt</div>
+                  <h3 class="text-lg font-extrabold text-slate-900">Transaction Summary</h3>
+                </div>
+                <span class="px-3 py-1 rounded-full bg-indigo-50 text-[#1E1B6E] font-mono text-xs font-bold border border-indigo-200">Tx #${nextTxId}</span>
+              </div>
+
+              <div class="space-y-2.5 text-xs pb-4 border-b border-slate-100">
+                <div class="flex justify-between gap-4"><span class="text-slate-500">Borrower:</span><span class="font-bold text-slate-900 text-right">${borrower.FullName} (${borrower.BorrowerID})</span></div>
+                <div class="flex justify-between gap-4"><span class="text-slate-500">Processed By:</span><span class="font-semibold text-slate-800 text-right">${staff.FullName} (${staff.StaffID})</span></div>
+                <div class="flex justify-between gap-4"><span class="text-slate-500">Borrow Date:</span><span class="font-mono font-semibold text-slate-800">${uiState.checkoutDate}</span></div>
+                <div class="flex justify-between gap-4"><span class="text-slate-500">Due Date (+7d):</span><span class="font-mono font-bold text-[#1E1B6E]">${dueDate}</span></div>
+              </div>
+
+              <div class="mt-4">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Line Items (${uiState.checkoutSelectedItems.length})</div>
+                ${uiState.checkoutSelectedItems.length === 0 ? `
+                  <div class="p-4 rounded-xl bg-slate-50 border border-dashed border-slate-200 text-xs text-slate-400 text-center">
+                    Select at least one available item on the left.
+                  </div>
+                ` : `
+                  <div class="space-y-2">
+                    ${uiState.checkoutSelectedItems.map(id => {
+                      const item = db.items.find(i => i.ItemID === id);
+                      return `
+                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between text-xs">
+                          <div>
+                            <div class="font-semibold text-slate-900">${item.ItemName}</div>
+                            <div class="text-[11px] font-mono text-slate-500">Item #${item.ItemID} &bull; ${item.Category}</div>
+                          </div>
+                          <button type="button" onclick="toggleCheckoutItem(${item.ItemID})" class="text-rose-500 hover:text-rose-700 font-bold px-1.5 cursor-pointer">&times;</button>
+                        </div>
+                      `;
+                    }).join('')}
+                  </div>
+                `}
+              </div>
+            </div>
+
+            <button type="button" onclick="confirmCheckout()" ${!canSubmit ? 'disabled' : ''}
+              class="mt-6 w-full py-3 px-4 rounded-xl bg-[#1E1B6E] hover:bg-[#131147] disabled:opacity-40 disabled:cursor-not-allowed text-white text-sm font-semibold shadow-sm transition cursor-pointer">
+              Confirm &amp; Record Borrow Transaction
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function onCheckoutBorrowerChange(id) {
+      uiState.checkoutBorrowerId = id;
+      uiState.checkoutSelectedItems = [];
+      renderCurrentView();
+    }
+
+    function onCheckoutDateChange(dateStr) {
+      if (!dateStr) return;
+      uiState.checkoutDate = dateStr;
+      renderCurrentView();
+    }
+
+    function toggleCheckoutItem(itemId) {
+      const idx = uiState.checkoutSelectedItems.indexOf(itemId);
+      if (idx >= 0) uiState.checkoutSelectedItems.splice(idx, 1);
+      else uiState.checkoutSelectedItems.push(itemId);
+      renderCurrentView();
+    }
+
+    function confirmCheckout() {
+      const borrower = db.borrowers.find(b => b.BorrowerID === uiState.checkoutBorrowerId);
+      if (!borrower || borrower.Eligibility === 0) {
+        showToast('Checkout blocked: Borrower Eligibility = 0.', 'error');
+        return;
+      }
+      if (uiState.checkoutSelectedItems.length === 0) return;
+
+      const txId = getNextTransactionId();
+      const dueDate = addDays(uiState.checkoutDate, 7);
+
+      db.transactions.push({
+        TransactionID: txId,
+        BorrowerID: borrower.BorrowerID,
+        StaffID: getCurrentStaff().StaffID,
+        BorrowDate: uiState.checkoutDate,
+        DurationDays: 7,
+        DueDate: dueDate,
+        TotalFineAmount: 0.00,
+        FinePaidStatus: 'N/A',
+      });
+
+      let nextLineId = getNextLineItemId();
+      uiState.checkoutSelectedItems.forEach(itemId => {
+        db.lineItems.push({
+          LineItemID: nextLineId++,
+          TransactionID: txId,
+          ItemID: itemId,
+          ReturnDate: null,
+          ReturnCondition: null,
+          ItemFineAmount: 0.00,
+        });
+        const item = db.items.find(i => i.ItemID === itemId);
+        if (item) item.Status = 'Borrowed';
+      });
+
+      const count = uiState.checkoutSelectedItems.length;
+      uiState.checkoutSelectedItems = [];
+      saveState();
+      showToast(`Committed Tx #${txId} (${count} item${count > 1 ? 's' : ''}) — Due ${dueDate}.`, 'success');
+      navigateTo('returns');
+    }
+
+    // ==========================================================
+    // 10. VIEW 06: RETURNS & FINE LOGS
+    // ==========================================================
+    function renderReturns() {
+      const rows = db.lineItems
+        .map(li => {
+          const tx = db.transactions.find(t => t.TransactionID === li.TransactionID);
+          const borrower = db.borrowers.find(b => b.BorrowerID === tx.BorrowerID);
+          const item = db.items.find(i => i.ItemID === li.ItemID);
+          return { li, tx, borrower, item };
+        })
+        .filter(({ li, tx }) => {
+          if (uiState.returnsFilter === 'Unreturned') return li.ReturnDate === null;
+          if (uiState.returnsFilter === 'Unpaid') return tx.FinePaidStatus === 'Unpaid';
+          if (uiState.returnsFilter === 'Completed') return li.ReturnDate !== null && tx.FinePaidStatus !== 'Unpaid';
+          return true;
+        })
+        .sort((a, b) => b.tx.TransactionID - a.tx.TransactionID);
+
+      return `
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+          <div class="px-5 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-sm font-bold text-slate-900">Master Transactions &amp; Line Item Returns</h2>
+              <p class="text-xs text-slate-500">Includes &#8369;25.00/day late fees + ItemFineAmount damage/lost penalties.</p>
+            </div>
+            <select onchange="setReturnsFilter(this.value)" class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-700">
+              <option value="All" ${uiState.returnsFilter === 'All' ? 'selected' : ''}>All Transactions (${db.lineItems.length})</option>
+              <option value="Unreturned" ${uiState.returnsFilter === 'Unreturned' ? 'selected' : ''}>Unreturned / Out</option>
+              <option value="Unpaid" ${uiState.returnsFilter === 'Unpaid' ? 'selected' : ''}>Unpaid Fines</option>
+              <option value="Completed" ${uiState.returnsFilter === 'Completed' ? 'selected' : ''}>Completed</option>
+            </select>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                  <th class="py-3.5 px-4">TxID / LineID</th>
+                  <th class="py-3.5 px-4">Borrower</th>
+                  <th class="py-3.5 px-4">Borrowed Item</th>
+                  <th class="py-3.5 px-4">Borrow / Due</th>
+                  <th class="py-3.5 px-4">Return Date &amp; Cond.</th>
+                  <th class="py-3.5 px-4">Total Fine</th>
+                  <th class="py-3.5 px-4">Fine Status</th>
+                  <th class="py-3.5 px-4 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 text-xs">
+                ${rows.length === 0 ? `
+                  <tr><td colspan="8" class="py-10 text-center text-slate-400">No transactions match this filter.</td></tr>
+                ` : rows.map(({ li, tx, borrower, item }) => {
+                  const isOut = li.ReturnDate === null;
+                  return `
+                    <tr class="hover:bg-slate-50/80 transition">
+                      <td class="py-3.5 px-4 font-mono">
+                        <div class="font-bold text-[#1E1B6E]">Tx #${tx.TransactionID}</div>
+                        <div class="text-[11px] text-slate-400">Line #${li.LineItemID}</div>
+                      </td>
+                      <td class="py-3.5 px-4">
+                        <div class="font-semibold text-slate-900">${borrower.FullName}</div>
+                        <div class="text-[11px] text-slate-400 font-mono">ID: ${borrower.BorrowerID}</div>
+                      </td>
+                      <td class="py-3.5 px-4">
+                        <div class="font-medium text-slate-800">${item.ItemName}</div>
+                        <div class="text-[11px] text-slate-400 font-mono">Item #${item.ItemID}</div>
+                      </td>
+                      <td class="py-3.5 px-4 font-mono text-[11px]">
+                        <div class="text-slate-700">${tx.BorrowDate}</div>
+                        <div class="text-slate-400">Due: ${tx.DueDate}</div>
+                      </td>
+                      <td class="py-3.5 px-4">
+                        ${isOut
+                          ? `<span class="text-amber-700 font-semibold">Out / Unreturned</span>`
+                          : `<div class="font-mono text-slate-800">${li.ReturnDate}</div><div class="text-[11px] text-slate-500">${li.ReturnCondition} (${formatPHP(li.ItemFineAmount)})</div>`
+                        }
+                      </td>
+                      <td class="py-3.5 px-4 font-mono font-bold ${tx.TotalFineAmount > 0 ? 'text-rose-600' : 'text-slate-600'}">${formatPHP(tx.TotalFineAmount)}</td>
+                      <td class="py-3.5 px-4">${statusBadge(tx.FinePaidStatus)}</td>
+                      <td class="py-3.5 px-4 text-right">
+                        ${isOut
+                          ? `<button type="button" onclick="openReturnModal(${li.LineItemID})" class="px-3 py-1.5 rounded-lg bg-[#1E1B6E] hover:bg-[#131147] text-white text-[11px] font-semibold transition cursor-pointer">Process Return</button>`
+                          : tx.FinePaidStatus === 'Unpaid'
+                            ? `<button type="button" onclick="settleFine(${tx.TransactionID})" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold transition cursor-pointer">Mark Paid</button>`
+                            : `<span class="text-[11px] text-slate-400 font-medium">Closed</span>`
+                        }
+                      </td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function setReturnsFilter(val) { uiState.returnsFilter = val; renderCurrentView(); }
+
+    function settleFine(txId) {
+      const tx = db.transactions.find(t => t.TransactionID === txId);
+      if (!tx) return;
+      tx.FinePaidStatus = 'Paid';
+      const borrower = db.borrowers.find(b => b.BorrowerID === tx.BorrowerID);
+      if (borrower) borrower.Eligibility = 1;
+      saveState();
+      renderCurrentView();
+      showToast(`Tx #${txId} fine (${formatPHP(tx.TotalFineAmount)}) marked Paid & borrower eligibility synced.`, 'success');
+    }
+
+    // Return & Fine Calculator Modal Logic
+    let activeReturnContext = null;
+
+    function openReturnModal(lineItemId) {
+      const li = db.lineItems.find(l => l.LineItemID === lineItemId);
+      if (!li) return;
+      const tx = db.transactions.find(t => t.TransactionID === li.TransactionID);
+      const borrower = db.borrowers.find(b => b.BorrowerID === tx.BorrowerID);
+      const item = db.items.find(i => i.ItemID === li.ItemID);
+
+      activeReturnContext = { li, tx, borrower, item };
+
+      document.getElementById('ret-line-id').value = li.LineItemID;
+      document.getElementById('ret-tx-id').value = tx.TransactionID;
+      document.getElementById('ret-summary-ids').textContent = `Tx #${tx.TransactionID} / Line #${li.LineItemID}`;
+      document.getElementById('ret-summary-borrower').textContent = `${borrower.FullName} (${borrower.BorrowerID})`;
+      document.getElementById('ret-summary-item').textContent = `${item.ItemName} (#${item.ItemID})`;
+      document.getElementById('ret-summary-dates').textContent = `${tx.BorrowDate} → ${tx.DueDate}`;
+
+      // Default return date: REFERENCE_DATE if >= BorrowDate, else BorrowDate
+      const defaultRetDate = diffDays(REFERENCE_DATE, tx.BorrowDate) >= 0 ? REFERENCE_DATE : tx.BorrowDate;
+      document.getElementById('ret-date').value = defaultRetDate;
+      document.getElementById('ret-condition').value = 'Good';
+      document.getElementById('ret-damage-fine').value = '0';
+
+      recalculateReturnFine();
+      openModal('modal-return');
+    }
+
+    function onReturnConditionChange() {
+      const cond = document.getElementById('ret-condition').value;
+      const fineInput = document.getElementById('ret-damage-fine');
+      if (cond === 'Good') fineInput.value = '0';
+      else if (cond === 'Damaged' && Number(fineInput.value) === 0) fineInput.value = '500';
+      else if (cond === 'Lost' && Number(fineInput.value) === 0) fineInput.value = '1500';
+      recalculateReturnFine();
+    }
+
+    function recalculateReturnFine() {
+      if (!activeReturnContext) return;
+      const { tx } = activeReturnContext;
+      const retDate = document.getElementById('ret-date').value;
+      const damageFine = Math.max(0, Number(document.getElementById('ret-damage-fine').value) || 0);
+      const errBox = document.getElementById('ret-trigger-error');
+      const saveBtn = document.getElementById('ret-save-btn');
+
+      if (!retDate || diffDays(retDate, tx.BorrowDate) < 0) {
+        errBox.classList.remove('hidden');
+        saveBtn.disabled = true;
+      } else {
+        errBox.classList.add('hidden');
+        saveBtn.disabled = false;
+      }
+
+      const overdueDays = retDate ? Math.max(0, diffDays(retDate, tx.DueDate)) : 0;
+      const overdueFee = overdueDays * LATE_FEE_PER_DAY;
+      const newTotal = overdueFee + damageFine;
+      const fineStatus = newTotal > 0 ? 'Unpaid' : 'N/A';
+
+      document.getElementById('ret-overdue-label').textContent = `Overdue Days (${overdueDays}d × ₱25.00):`;
+      document.getElementById('ret-overdue-fee').textContent = formatPHP(overdueFee);
+      document.getElementById('ret-damage-display').textContent = formatPHP(damageFine);
+      document.getElementById('ret-total-display').textContent = `${formatPHP(newTotal)} (${fineStatus})`;
+    }
+
+    document.getElementById('return-calc-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (!activeReturnContext) return;
+      const { li, tx, item } = activeReturnContext;
+      const retDate = document.getElementById('ret-date').value;
+      const cond = document.getElementById('ret-condition').value;
+      const damageFine = Math.max(0, Number(document.getElementById('ret-damage-fine').value) || 0);
+
+      if (diffDays(retDate, tx.BorrowDate) < 0) {
+        showToast('trg_line_return_date_upd: ReturnDate cannot be earlier than BorrowDate', 'error');
+        return;
+      }
+
+      const overdueDays = Math.max(0, diffDays(retDate, tx.DueDate));
+      const overdueFee = overdueDays * LATE_FEE_PER_DAY;
+      const totalFine = overdueFee + damageFine;
+
+      li.ReturnDate = retDate;
+      li.ReturnCondition = cond;
+      li.ItemFineAmount = damageFine;
+
+      tx.TotalFineAmount = Number((Number(tx.TotalFineAmount) + totalFine).toFixed(2));
+      tx.FinePaidStatus = tx.TotalFineAmount > 0 ? 'Unpaid' : 'N/A';
+
+      if (cond === 'Good') {
+        item.CurrentCondition = 'Good';
+        item.Status = 'Available';
+      } else {
+        item.CurrentCondition = 'Damaged';
+        item.Status = 'Damaged';
+      }
+
+      saveState();
+      closeModal('modal-return');
+      renderCurrentView();
+      showToast(`Return saved for Line #${li.LineItemID}. Total Fine: ${formatPHP(tx.TotalFineAmount)} (${tx.FinePaidStatus}).`, 'success');
+    });
+
+    // ==========================================================
+    // 11. VIEW 07: STAFF & ACCESS LEVELS
+    // ==========================================================
+    function renderStaff() {
+      const adminCount = db.staff.filter(s => s.AccessID === 1).length;
+      const staffCount = db.staff.filter(s => s.AccessID === 2).length;
+      const activeStaff = getCurrentStaff();
+
+      return `
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs flex items-start justify-between gap-4">
+            <div>
+              <div class="text-[11px] font-mono font-bold text-indigo-600 mb-1">AccessID: 1</div>
+              <h3 class="text-base font-bold text-slate-900">Admin (Full System Privileges)</h3>
+              <p class="text-xs text-slate-500 mt-1">Authorized to manage inventory statuses, waive/settle fines, override blocks, and audit staff logs.</p>
+            </div>
+            <span class="px-3 py-1 rounded-full bg-indigo-50 text-[#1E1B6E] border border-indigo-200 text-xs font-bold shrink-0">${adminCount} Staff</span>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs flex items-start justify-between gap-4">
+            <div>
+              <div class="text-[11px] font-mono font-bold text-slate-500 mb-1">AccessID: 2</div>
+              <h3 class="text-base font-bold text-slate-900">Staff (Circulation &amp; Desk Operations)</h3>
+              <p class="text-xs text-slate-500 mt-1">Authorized to scan borrower IDs, process 7-day checkouts, and log standard item returns.</p>
+            </div>
+            <span class="px-3 py-1 rounded-full bg-slate-100 text-slate-700 border border-slate-200 text-xs font-bold shrink-0">${staffCount} Staff</span>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+          <div class="px-5 py-4 border-b border-slate-100">
+            <h2 class="text-sm font-bold text-slate-900">Library &amp; Laboratory Personnel (STAFF)</h2>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                  <th class="py-3.5 px-5">StaffID</th>
+                  <th class="py-3.5 px-5">Full Name</th>
+                  <th class="py-3.5 px-5">Job Role</th>
+                  <th class="py-3.5 px-5">Access Level</th>
+                  <th class="py-3.5 px-5 text-right">Session Switch</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 text-xs">
+                ${db.staff.map(s => {
+                  const accessName = getAccessName(s.AccessID);
+                  const isCurrent = s.StaffID === activeStaff.StaffID;
+                  return `
+                    <tr class="hover:bg-slate-50/80 transition ${isCurrent ? 'bg-indigo-50/40' : ''}">
+                      <td class="py-3.5 px-5 font-mono font-bold text-slate-700">${s.StaffID}</td>
+                      <td class="py-3.5 px-5 font-semibold text-slate-900">${s.FullName}</td>
+                      <td class="py-3.5 px-5 text-slate-600">${s.JobRole}</td>
+                      <td class="py-3.5 px-5">${statusBadge(accessName)} <span class="text-[11px] font-mono text-slate-400 ml-1">(${s.AccessID})</span></td>
+                      <td class="py-3.5 px-5 text-right">
+                        ${isCurrent
+                          ? `<span class="inline-flex items-center px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold">Active Session</span>`
+                          : `<button type="button" onclick="switchStaffSession(${s.StaffID})" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 text-[11px] font-semibold transition cursor-pointer">Switch to User</button>`
+                        }
+                      </td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function switchStaffSession(staffId) {
+      currentStaffId = staffId;
+      updateSidebarStaff();
+      renderCurrentView();
+      const s = getCurrentStaff();
+      showToast(`Switched active session to ${s.FullName} (${getAccessName(s.AccessID)}).`, 'info');
+    }
+  </script>
+</body>
+</html>
